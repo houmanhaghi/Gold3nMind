@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+# full per-symbol histories: large, and rebuilt from TSETMC anyway
+data/raw/
+probe_report.txt

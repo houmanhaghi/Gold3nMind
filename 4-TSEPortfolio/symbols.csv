@@ -1,19 +1,19 @@
-symbol,code,kind,note
-دارونو,DARUNO,fund,مفید - دارویی
-معدن,MADAN,fund,مفید - معدنی
-آلیاژ,ALIAZH,fund,آگاه - فلزات
-توان,TAVAN,fund,مفید
-شتاب,SHETAB,fund,آگاه
-استیل,STEEL,fund,مفید - فولاد
-دوایکس,DOX,fund,نماد دقیق را چک کنید
-اهرم,AHROM,fund,مفید - اهرمی
-مزه,MAZE,fund,آگاه - غذایی
-اکتان,OKTAN,fund,مفید - پالایشی
-سیمانو,SIMANO,fund,مفید - سیمان
-فزر,FZAR,stock,
-تاصیکو,TAPICO,stock,
-فملی,FMELI,stock,
-وکغدیر,VGHADIR,stock,
-وخارزم,VKHARAZM,stock,
-عیار,AYAR,gold,صندوق طلا (برای مقایسه/تنوع - اختیاری)
-طلا,TALA,gold,صندوق طلا (برای مقایسه/تنوع - اختیاری)
+symbol,code,kind,sector,mine
+دارونو,DARUNO,fund,دارویی,1
+معدن,MADAN,fund,معدنی,1
+آلیاژ,ALIAZH,fund,فلزات,1
+توان,TAVAN,fund,,1
+شتاب,SHETAB,fund,,1
+استیل,STEEL,fund,فولاد,1
+دوایکس,DOX,fund,,1
+اهرم,AHROM,fund,اهرمی,1
+مزه,MAZE,fund,غذایی,1
+اکتان,OKTAN,fund,پالایشی,1
+سیمانو,SIMANO,fund,سیمان,1
+فزر,FZAR,stock,,1
+تاصیکو,TAPICO,stock,,1
+فملی,FMELI,stock,,1
+وکغدیر,VGHADIR,stock,,1
+وخارزم,VKHARAZM,stock,,1
+عیار,AYAR,fund,طلا,0
+طلا,TALA,fund,طلا,0

@@ -1,31 +1,38 @@
 """
-fetch_data.py — build a small local price database for Tehran Stock Exchange
+fetch_data.py — build a local price database for Tehran Stock Exchange
 stocks and ETFs, straight from TSETMC (the exchange's official data site).
 
-IMPORTANT: run this on your own computer with an IRANIAN IP (VPN OFF).
+IMPORTANT: run on your own computer with an IRANIAN IP (VPN OFF).
 TSETMC does not answer foreign IPs (e.g. Google Colab).
 
 Usage
 -----
-    python fetch_data.py                  # every symbol in symbols.csv
-    python fetch_data.py --years 3        # keep 3 years in the combined tables
-    python fetch_data.py --only فملی اهرم   # just a few symbols
-    python fetch_data.py --debug          # print raw server answers (for troubleshooting)
+    python fetch_data.py                        # symbols.csv (your own list)
+    python fetch_data.py --list universe.csv    # the whole market (make it with build_universe.py)
+    python fetch_data.py --years 3              # keep 3 years in the combined tables
+    python fetch_data.py --only فملی اهرم         # just a few symbols
+    python fetch_data.py --force                # re-download everything from scratch
+    python fetch_data.py --history 0            # new symbols: whole history instead of ~3 years
+    python fetch_data.py --debug                # print raw server answers
+
+If the run is interrupted, just run it again: symbols downloaded in the last
+12 hours are read from disk instead of being downloaded again.
 
 Output (folder data/)
 ---------------------
-    raw/<CODE>.csv        full daily history of each symbol (all years)
+    raw/<CODE>.csv        full daily history of each symbol (not pushed to GitHub)
     raw/TEDPIX.csv        total index (شاخص کل)
     prices_adj.csv        adjusted closing prices, one column per symbol (last N years)
-    returns_daily.csv     daily returns, one column per symbol (last N years)
-    instruments.csv       symbol -> TSETMC insCode (edit by hand if a symbol was matched wrongly)
+    returns_daily.csv     daily returns, one column per symbol
+    values_daily.csv      traded value (rial) per day — used to judge liquidity
+    assets.csv            what each column is: symbol, kind, sector, mine, history
+    instruments.csv       symbol -> TSETMC insCode cache (edit by hand if a match is wrong)
     meta.json             when the data was downloaded, and anything that failed
 """
 from __future__ import annotations
 
 import argparse
 import json
-import random
 import sys
 import time
 from datetime import datetime
@@ -33,86 +40,31 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 
-BASE = "https://cdn.tsetmc.com/api"
+import tse_common as tc
+from tse_common import get_json, jalali_str, normalize, translit
+
+TSETMC = "https://cdn.tsetmc.com/api"
 TEDPIX_INSCODE = "32097828799138957"  # شاخص کل بورس
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
 RAW = DATA / "raw"
-
-SESSION = requests.Session()
-SESSION.headers.update({
-    # TSETMC rejects requests that do not look like a browser
-    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"),
-    "Accept": "application/json, text/plain, */*",
-    "Referer": "https://www.tsetmc.com/",
-})
-DEBUG = False
+REFERER = {"Referer": "https://www.tsetmc.com/"}
 
 
-# ----------------------------------------------------------------------------- helpers
-def normalize(text) -> str:
-    """TSETMC mixes Arabic ي/ك with Persian ی/ک; make both sides comparable."""
-    return (str(text).replace("ي", "ی").replace("ك", "ک")
-            .replace("‌", "").replace(" ", "").strip())
-
-
-def g2j(gy: int, gm: int, gd: int) -> tuple[int, int, int]:
-    """Gregorian -> Jalali (Persian) date."""
-    g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-    gy2 = gy + 1 if gm > 2 else gy
-    days = (355666 + 365 * gy + (gy2 + 3) // 4 - (gy2 + 99) // 100
-            + (gy2 + 399) // 400 + gd + g_d_m[gm - 1])
-    jy = -1595 + 33 * (days // 12053)
-    days %= 12053
-    jy += 4 * (days // 1461)
-    days %= 1461
-    if days > 365:
-        jy += (days - 1) // 365
-        days = (days - 1) % 365
-    if days < 186:
-        jm, jd = 1 + days // 31, 1 + days % 31
-    else:
-        jm, jd = 7 + (days - 186) // 30, 1 + (days - 186) % 30
-    return jy, jm, jd
-
-
-def jalali_str(ts: pd.Timestamp) -> str:
-    y, m, d = g2j(ts.year, ts.month, ts.day)
-    return f"{y:04d}/{m:02d}/{d:02d}"
-
-
-def get_json(path: str, tries: int = 5):
-    """GET a TSETMC API path, retrying on errors (the server often answers 403 at random)."""
-    url = f"{BASE}/{path}"
-    last_error = ""
-    for attempt in range(tries):
-        try:
-            r = SESSION.get(url, timeout=20)
-            if r.status_code == 200:
-                data = r.json()
-                if DEBUG:
-                    print(f"\n[debug] {url}\n{json.dumps(data, ensure_ascii=False)[:800]}\n")
-                return data
-            last_error = f"HTTP {r.status_code}"
-        except (requests.RequestException, ValueError) as e:
-            last_error = type(e).__name__
-        time.sleep(1.5 * 2 ** attempt + random.random())
-    raise RuntimeError(f"no answer from {url} ({last_error})")
+def tsetmc(path: str):
+    return get_json(f"{TSETMC}/{path}", headers=REFERER)
 
 
 # ----------------------------------------------------------------------------- TSETMC calls
 def search(symbol: str) -> list[dict]:
-    data = get_json(f"Instrument/GetInstrumentSearch/{symbol}")
-    return data.get("instrumentSearch") or []
+    return tsetmc(f"Instrument/GetInstrumentSearch/{symbol}").get("instrumentSearch") or []
 
 
-def fetch_daily_rows(ins_code: str) -> list[dict]:
-    data = get_json(f"ClosingPrice/GetClosingPriceDailyList/{ins_code}/0")  # 0 = all days
-    return data.get("closingPriceDaily") or []
+def fetch_daily_rows(ins_code: str, n: int = 0) -> list[dict]:
+    """Daily rows of one instrument: the last `n` trading days (0 = the whole history)."""
+    return tsetmc(f"ClosingPrice/GetClosingPriceDailyList/{ins_code}/{n}").get("closingPriceDaily") or []
 
 
 def resolve(symbol: str) -> dict | None:
@@ -142,44 +94,53 @@ COLS = {
     "priceFirst": "open",
     "priceMax": "high",
     "priceMin": "low",
-    "pClosing": "close",        # قیمت پایانی
-    "pDrCotVal": "last",        # آخرین معامله
+    "pClosing": "close",            # قیمت پایانی
+    "pDrCotVal": "last",            # آخرین معامله
     "priceYesterday": "yesterday",  # قیمت مبنا (already adjusted by the exchange)
     "qTotTran5J": "volume",
-    "qTotCap": "value",
+    "qTotCap": "value",             # ارزش معاملات (ریال)
     "zTotTran": "trades",
 }
 
 
-def rows_to_frame(rows: list[dict]) -> pd.DataFrame:
+BASE = list(COLS.values())
+
+
+def parse_rows(rows: list[dict]) -> pd.DataFrame:
     df = pd.DataFrame(rows)
+    if df.empty:
+        return pd.DataFrame(columns=BASE)
     missing = [k for k in COLS if k not in df.columns]
     if missing:
         raise ValueError(f"TSETMC answer changed: missing {missing}; got {list(df.columns)}")
     df = df[list(COLS)].rename(columns=COLS)
     df["date"] = pd.to_datetime(df["date"].astype(int).astype(str), format="%Y%m%d")
-    df = (df.drop_duplicates("date").sort_values("date")
+    return df
+
+
+def rows_to_frame(rows: list[dict]) -> pd.DataFrame:
+    return derive(parse_rows(rows))
+
+
+def derive(df: pd.DataFrame) -> pd.DataFrame:
+    """Clean the base columns and compute returns / adjusted prices."""
+    df = (df[BASE].drop_duplicates("date", keep="last").sort_values("date")
             .query("close > 0 and yesterday > 0").reset_index(drop=True))
-
-    # Daily return measured against the exchange's base price ("yesterday").
-    # After a capital increase or a dividend the exchange lowers the base price,
-    # so this return is NOT polluted by those artificial price drops.
+    if df.empty:
+        raise ValueError("no trading days")
+    # Daily return against the exchange's base price ("yesterday"). After a capital increase
+    # or a dividend the exchange lowers the base price, so those artificial drops are not losses.
     df["ret"] = df["close"] / df["yesterday"] - 1
-
-    # Adjusted price = the return series chained together, scaled so the latest
-    # adjusted price equals today's real price.
     growth = (1 + df["ret"]).cumprod()
     df["adj_close"] = growth / growth.iloc[-1] * df["close"].iloc[-1]
-
-    # Days where the base price differs from the previous close = adjustment events
     gap = df["yesterday"] / df["close"].shift(1) - 1
-    df["adj_event"] = gap.abs() > 0.005
+    df["adj_event"] = gap.abs() > 0.005   # capital increase / dividend days
     df["jdate"] = df["date"].map(jalali_str)
     return df
 
 
 def fetch_index(ins_code: str = TEDPIX_INSCODE) -> pd.DataFrame:
-    data = get_json(f"Index/GetIndexB2History/{ins_code}")
+    data = tsetmc(f"Index/GetIndexB2History/{ins_code}")
     rows = data.get("indexB2") or next((v for v in data.values() if isinstance(v, list)), [])
     df = pd.DataFrame(rows)
     close_key = next((k for k in ("xNivInuClMresIbs", "xNivInuClMres") if k in df.columns), None)
@@ -190,40 +151,79 @@ def fetch_index(ins_code: str = TEDPIX_INSCODE) -> pd.DataFrame:
     df = df.drop_duplicates("date").sort_values("date").query("close > 0").reset_index(drop=True)
     df["adj_close"] = df["close"]
     df["ret"] = df["close"].pct_change()
+    df["value"] = np.nan
     df["jdate"] = df["date"].map(jalali_str)
     return df
 
 
+# ----------------------------------------------------------------------------- symbol list
+def load_list(path: Path) -> pd.DataFrame:
+    df = pd.read_csv(path, dtype=str).fillna("")
+    if "symbol" not in df.columns:
+        raise SystemExit(f"{path} needs a 'symbol' column")
+    for col in ("code", "kind", "sector", "ins_code", "mine"):
+        if col not in df.columns:
+            df[col] = ""
+    df = df[df["symbol"].str.strip() != ""].drop_duplicates("symbol").reset_index(drop=True)
+    # unique Latin codes for charts and file names
+    codes, seen = [], set()
+    for sym, code in zip(df["symbol"], df["code"]):
+        base = (code or translit(sym)).upper()
+        c, k = base, 2
+        while c in seen or c == "TEDPIX":
+            c, k = f"{base}{k}", k + 1
+        seen.add(c)
+        codes.append(c)
+    df["code"] = codes
+    df["mine"] = df["mine"].replace("", "0")
+    return df
+
+
+def fresh(path: Path, hours: float) -> bool:
+    return path.exists() and (time.time() - path.stat().st_mtime) < hours * 3600
+
+
 # ----------------------------------------------------------------------------- main
 def main() -> int:
-    global DEBUG
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--list", default="symbols.csv", help="CSV with a 'symbol' column (default symbols.csv)")
     ap.add_argument("--years", type=float, default=2, help="years kept in the combined tables (default 2)")
     ap.add_argument("--only", nargs="*", help="download only these tickers (Persian)")
+    ap.add_argument("--force", action="store_true", help="re-download everything from scratch")
+    ap.add_argument("--history", type=int, default=800,
+                    help="trading days to download for a NEW symbol (default 800 ≈ 3.3 years; 0 = all)")
     ap.add_argument("--debug", action="store_true", help="print raw server answers")
     args = ap.parse_args()
-    DEBUG = args.debug
+    tc.DEBUG = args.debug
 
     RAW.mkdir(parents=True, exist_ok=True)
-    symbols = pd.read_csv(HERE / "symbols.csv", dtype=str).fillna("")
+    symbols = load_list(HERE / args.list)
+    todo = symbols
     if args.only:
         wanted = {normalize(s) for s in args.only}
-        symbols = symbols[symbols["symbol"].map(normalize).isin(wanted)]
+        todo = symbols[symbols["symbol"].map(normalize).isin(wanted)]
 
-    # Cache of symbol -> insCode. You can fix a wrong match by editing this file.
     cache_path = DATA / "instruments.csv"
-    cache = (pd.read_csv(cache_path, dtype=str).set_index("symbol")["ins_code"].to_dict()
-             if cache_path.exists() else {})
-    names: dict[str, str] = {}
+    cache = (pd.read_csv(cache_path, dtype=str).fillna("").set_index("symbol")
+             if cache_path.exists() else pd.DataFrame(columns=["ins_code", "name"]))
+    ins_codes = cache["ins_code"].to_dict()
+    names = cache["name"].to_dict()
 
     frames: dict[str, pd.DataFrame] = {}
     failed: dict[str, str] = {}
-    print(f"Downloading {len(symbols)} symbols from TSETMC ...\n")
-    for _, s in symbols.iterrows():
-        sym, code = s["symbol"], s["code"]
-        print(f"• {sym} ({code})")
+    n = len(todo)
+    print(f"{n} symbols ...\n")
+    for i, s in enumerate(todo.itertuples(index=False), 1):
+        sym, code = s.symbol, s.code
+        raw_path = RAW / f"{code}.csv"
+        prefix = f"[{i}/{n}] {sym} ({code})"
         try:
-            ins = cache.get(sym)
+            old = None if args.force or not raw_path.exists() else pd.read_csv(raw_path, parse_dates=["date"])
+            if old is not None and fresh(raw_path, 12):
+                frames[code] = old
+                print(f"{prefix}  ↺ from disk")
+                continue
+            ins = s.ins_code or ins_codes.get(sym, "")
             if not ins:
                 found = resolve(sym)
                 if found is None:
@@ -231,60 +231,95 @@ def main() -> int:
                     continue
                 ins = str(found["insCode"])
                 names[sym] = found.get("lVal30", "")
-                cache[sym] = ins
-            df = rows_to_frame(fetch_daily_rows(ins))
-            df.to_csv(RAW / f"{code}.csv", index=False, encoding="utf-8-sig")
+            ins_codes[sym] = ins
+            df = None
+            if old is not None and len(old):
+                # update: only the days since the last download (a few KB instead of ~1 MB)
+                n_days = (pd.Timestamp.today().normalize() - old["date"].max()).days + 10
+                new = parse_rows(fetch_daily_rows(ins, n_days))
+                if len(new) and new["date"].min() <= old["date"].max():
+                    df = derive(pd.concat([old[BASE], new[BASE]], ignore_index=True))
+                    how = f"+{(new['date'] > old['date'].max()).sum()} new days"
+            if df is None:
+                try:
+                    df = rows_to_frame(fetch_daily_rows(ins, args.history))
+                except Exception:
+                    df = rows_to_frame(fetch_daily_rows(ins, 0))   # server ignored the day limit
+                how = f"{len(df)} days {df['jdate'].iloc[0]} → {df['jdate'].iloc[-1]}"
+            df.to_csv(raw_path, index=False, encoding="utf-8-sig")
             frames[code] = df
-            print(f"   ✓ {len(df)} days  {df['jdate'].iloc[0]} → {df['jdate'].iloc[-1]}"
-                  f"  (adjustment events: {int(df['adj_event'].sum())})")
+            print(f"{prefix}  ✓ {how}")
+            time.sleep(0.4)  # be polite to the server
         except Exception as e:  # keep going with the other symbols
             failed[sym] = str(e)
-            print(f"   ✗ {e}")
-        time.sleep(0.5)  # be polite to the server
+            print(f"{prefix}  ✗ {e}")
 
-    # save the insCode cache
-    old_names = (pd.read_csv(cache_path, dtype=str).set_index("symbol")["name"].to_dict()
-                 if cache_path.exists() else {})
-    pd.DataFrame([{"symbol": k, "ins_code": v, "name": names.get(k) or old_names.get(k, "")}
-                  for k, v in cache.items()]).to_csv(cache_path, index=False, encoding="utf-8-sig")
+    pd.DataFrame([{"symbol": k, "ins_code": v, "name": names.get(k, "")} for k, v in ins_codes.items()]
+                 ).to_csv(cache_path, index=False, encoding="utf-8-sig")
 
-    print("\n• شاخص کل (TEDPIX)")
+    print("\nشاخص کل (TEDPIX)")
     try:
         idx = fetch_index()
         idx.to_csv(RAW / "TEDPIX.csv", index=False, encoding="utf-8-sig")
-        frames["TEDPIX"] = idx
         print(f"   ✓ {len(idx)} days")
     except Exception as e:
+        idx = None
         failed["TEDPIX"] = str(e)
-        print(f"   ✗ {e}  (not essential — analysis works without it)")
+        print(f"   ✗ {e}  (not essential)")
+
+    # the combined tables always cover the whole list (also symbols not downloaded in this run)
+    for code in symbols["code"]:
+        if code not in frames and (RAW / f"{code}.csv").exists():
+            frames[code] = pd.read_csv(RAW / f"{code}.csv", parse_dates=["date"])
 
     if not frames:
         print("\nNothing downloaded. Is your VPN off? Try:  python fetch_data.py --debug --only فملی")
         return 1
 
-    # combined tables for the last N years
-    start = pd.Timestamp.today().normalize() - pd.DateOffset(days=int(365.25 * args.years))
-    prices = pd.DataFrame({c: f.set_index("date")["adj_close"] for c, f in frames.items()}).sort_index()
-    rets = pd.DataFrame({c: f.set_index("date")["ret"] for c, f in frames.items()}).sort_index()
-    prices, rets = prices[prices.index >= start], rets[rets.index >= start]
-    for table, name, digits in ((prices, "prices_adj.csv", 2), (rets, "returns_daily.csv", 6)):
-        out = table.round(digits)
-        out.insert(0, "jdate", out.index.map(jalali_str))
-        out.index.name = "date"
-        out.to_csv(DATA / name, encoding="utf-8-sig")
+    # Symbols that stopped trading long ago (delisted / suspended for months) are left out
+    newest = max(f["date"].max() for f in frames.values())
+    stale = [c for c, f in frames.items() if f["date"].max() < newest - pd.Timedelta(days=45)]
+    for c in stale:
+        frames.pop(c)
+
+    start = newest - pd.DateOffset(days=int(365.25 * args.years))
+    series = dict(frames)
+    if idx is not None:
+        series["TEDPIX"] = idx
+
+    def wide(col: str) -> pd.DataFrame:
+        t = pd.DataFrame({c: f.set_index("date")[col] for c, f in series.items()}).sort_index()
+        t = t[t.index >= start]
+        t.insert(0, "jdate", t.index.map(jalali_str))
+        t.index.name = "date"
+        return t
+
+    wide("adj_close").round(2).to_csv(DATA / "prices_adj.csv", encoding="utf-8-sig")
+    wide("ret").round(6).to_csv(DATA / "returns_daily.csv", encoding="utf-8-sig")
+    wide("value").drop(columns="TEDPIX", errors="ignore").round(0).to_csv(
+        DATA / "values_daily.csv", encoding="utf-8-sig")
+
+    info = symbols.set_index("code")
+    assets = pd.DataFrame([{
+        "code": c, "symbol": info.at[c, "symbol"], "kind": info.at[c, "kind"],
+        "sector": info.at[c, "sector"], "mine": int(info.at[c, "mine"] or 0),
+        "first_date": f["date"].min().date(), "last_date": f["date"].max().date(),
+    } for c, f in frames.items()])
+    assets.to_csv(DATA / "assets.csv", index=False, encoding="utf-8-sig")
 
     meta = {
         "downloaded_at": datetime.now().isoformat(timespec="seconds"),
-        "years": args.years,
-        "symbols": {c: int(len(f)) for c, f in frames.items()},
-        "failed": failed,
+        "list": args.list, "years": args.years,
+        "n_series": len(frames), "stale_dropped": stale, "failed": failed,
     }
     (DATA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"\nDone: {len(frames)} series saved in {DATA}")
+    print(f"\nDone: {len(frames)} symbols saved in {DATA}")
+    if stale:
+        print(f"Left out (no trades in the last 45 days): {len(stale)}")
     if failed:
-        print("Problems:")
-        for k, v in failed.items():
+        print(f"Problems ({len(failed)}):")
+        for k, v in list(failed.items())[:30]:
             print(f"   {k}: {v}")
     return 0
 

@@ -1,26 +1,8 @@
 {
-  "downloaded_at": "2026-12-02T16:49:01",
+  "downloaded_at": "2026-12-02T19:57:24",
+  "list": "universe.csv",
   "years": 2,
-  "symbols": {
-    "DARUNO": 485,
-    "MADAN": 423,
-    "ALIAZH": 507,
-    "TAVAN": 979,
-    "SHETAB": 847,
-    "STEEL": 821,
-    "DOX": 391,
-    "AHROM": 1188,
-    "MAZE": 397,
-    "OKTAN": 548,
-    "SIMANO": 643,
-    "FZAR": 1398,
-    "TAPICO": 1841,
-    "FMELI": 4709,
-    "VGHADIR": 1194,
-    "VKHARAZM": 3407,
-    "AYAR": 2045,
-    "TALA": 2283,
-    "TEDPIX": 4340
-  },
+  "n_series": 1099,
+  "stale_dropped": [],
   "failed": {}
 }
