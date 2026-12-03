@@ -9,7 +9,7 @@ Usage
 -----
     python fetch_data.py                        # symbols.csv (your own list)
     python fetch_data.py --list universe.csv    # the whole market (make it with build_universe.py)
-    python fetch_data.py --years 3              # keep 3 years in the combined tables
+    python fetch_data.py --years 2              # keep 2 years in the combined tables (default 3)
     python fetch_data.py --only فملی اهرم         # just a few symbols
     python fetch_data.py --force                # re-download everything from scratch
     python fetch_data.py --history 0            # new symbols: whole history instead of ~3 years
@@ -161,7 +161,7 @@ def load_list(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, dtype=str).fillna("")
     if "symbol" not in df.columns:
         raise SystemExit(f"{path} needs a 'symbol' column")
-    for col in ("code", "kind", "sector", "ins_code", "mine"):
+    for col in ("code", "kind", "sector", "ins_code", "mine", "name"):
         if col not in df.columns:
             df[col] = ""
     df = df[df["symbol"].str.strip() != ""].drop_duplicates("symbol").reset_index(drop=True)
@@ -187,7 +187,7 @@ def fresh(path: Path, hours: float) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", default="symbols.csv", help="CSV with a 'symbol' column (default symbols.csv)")
-    ap.add_argument("--years", type=float, default=2, help="years kept in the combined tables (default 2)")
+    ap.add_argument("--years", type=float, default=3, help="years kept in the combined tables (default 3)")
     ap.add_argument("--only", nargs="*", help="download only these tickers (Persian)")
     ap.add_argument("--force", action="store_true", help="re-download everything from scratch")
     ap.add_argument("--history", type=int, default=800,
@@ -303,6 +303,7 @@ def main() -> int:
     assets = pd.DataFrame([{
         "code": c, "symbol": info.at[c, "symbol"], "kind": info.at[c, "kind"],
         "sector": info.at[c, "sector"], "mine": int(info.at[c, "mine"] or 0),
+        "name": info.at[c, "name"] or names.get(info.at[c, "symbol"], ""),
         "first_date": f["date"].min().date(), "last_date": f["date"].max().date(),
     } for c, f in frames.items()])
     assets.to_csv(DATA / "assets.csv", index=False, encoding="utf-8-sig")
