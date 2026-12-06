@@ -315,7 +315,7 @@ def main() -> int:
     }
     (DATA / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(f"\nDone: {len(frames)} symbols saved in {DATA}")
+    print(f"\nDone: {len(frames)} symbols saved in {DATA}   (internet used: {tc.mb_used()})")
     if stale:
         print(f"Left out (no trades in the last 45 days): {len(stale)}")
     if failed:

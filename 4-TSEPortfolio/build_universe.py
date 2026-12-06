@@ -129,7 +129,7 @@ def add_sectors(df: pd.DataFrame) -> pd.DataFrame:
             info = get_json(f"{TS}/Instrument/GetInstrumentInfo/{ins}", headers=REF, tries=2)
             info = info.get("instrumentInfo", info)
             sec = info.get("sector") or {}
-            df.at[idx, "sector"] = str(sec.get("lSecVal30", "") if isinstance(sec, dict) else sec).strip()
+            df.at[idx, "sector"] = str((sec.get("lSecVal") or sec.get("lSecVal30", "")) if isinstance(sec, dict) else sec).strip()
         except Exception:
             pass
         print(f"   sectors {i}/{len(df)}", end="\r")

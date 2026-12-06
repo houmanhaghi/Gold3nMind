@@ -11,7 +11,10 @@
 | `symbols.csv` | سبد خودت (`mine=1`) و چند دارایی برای مقایسه |
 | `build_universe.py` | لیست همه‌ی سهم‌ها و صندوق‌های بورسی را در `universe.csv` می‌سازد |
 | `fetch_data.py` | قیمت روزانه را از TSETMC می‌گیرد و در `data/` ذخیره می‌کند |
+| `fetch_flows.py` | ورود و خروج پول حقیقی و حقوقی نمادها را می‌گیرد و در `data/flows.csv` ذخیره می‌کند |
+| `fetch_fundamentals.py` | صنعت، نوع صندوق، EPS پیش‌بینی، P/E صنعت و NAV صندوق‌ها (فقط امروز) را می‌گیرد |
 | `fetch_macro.py` | دلار آزاد، طلای ۱۸، سکه و انس را از tgju می‌گیرد و در `data/macro.csv` ذخیره می‌کند |
+| `probe2.py` | منابع فاز ۲ را تست می‌کند (پول حقیقی، NAV، EPS) |
 | `probe.py` | همه‌ی منابع داده را تست می‌کند و `probe_report.txt` می‌سازد (برای عیب‌یابی) |
 | `analysis.ipynb` | تحلیل‌ها (در Google Colab) |
 | `tse_common.py` | توابع مشترک (تاریخ شمسی، اتصال به سرورها) |
@@ -47,7 +50,11 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 python probe.py           # اختیاری: سالم بودن منابع را چک می‌کند
 python fetch_data.py      # قیمت سبد خودت (حدود ۱۰ مگ)
 python fetch_macro.py     # دلار، طلا، سکه و انس
+python fetch_flows.py     # پول حقیقی: سبد تو + ۳۰۰ نماد پرمعامله
+python fetch_fundamentals.py   # صنعت، P/E، NAV و حباب صندوق‌ها
 ```
+
+`fetch_flows.py` بار اول کل تاریخچه‌ی هر نماد را می‌گیرد (حدود ۰٫۳ تا ۱٫۳ مگ برای هر نماد، چون TSETMC تاریخچه را تکه‌تکه نمی‌دهد). از بار دوم، خودش امتحان می‌کند که آیا می‌شود فقط روزهای جدید را گرفت. اگر شد، به‌روزرسانی‌ها چند صد کیلوبایت است؛ اگر نشد، هر ۳۰ روز یک بار کل تاریخچه را تازه می‌کند. هر اسکریپت آخر کار می‌گوید چقدر اینترنت مصرف کرده.
 
 **برای کل بازار،** به جای `python fetch_data.py` این‌ها را بزن:
 ```powershell
@@ -82,6 +89,8 @@ https://colab.research.google.com/github/houmanhaghi/Gold3nMind/blob/main/4-TSEP
 .venv\Scripts\Activate.ps1
 python fetch_data.py --list universe.csv
 python fetch_macro.py
+python fetch_flows.py
+python fetch_fundamentals.py
 ```
 بعد VPN را روشن کن، مرحله‌ی ۲ را تکرار کن و Colab را دوباره اجرا کن. این به‌روزرسانی فقط روزهای جدید را می‌گیرد، پس حجمش کم است (حدود ۱۰ مگ یا کمتر).
 

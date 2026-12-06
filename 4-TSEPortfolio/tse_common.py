@@ -15,14 +15,20 @@ SESSION.headers.update({
     "Accept": "application/json, text/plain, */*",
 })
 DEBUG = False
+BYTES = 0   # bytes actually received over the network (after compression), for the internet-usage report
 
 
 def get_json(url: str, params: dict | None = None, headers: dict | None = None, tries: int = 5):
     """GET a JSON url, retrying on errors (Iranian servers often answer 403/timeout at random)."""
+    global BYTES
     last_error = ""
     for attempt in range(tries):
         try:
             r = SESSION.get(url, params=params, headers=headers, timeout=25)
+            try:
+                BYTES += r.raw.tell() or len(r.content)
+            except Exception:
+                BYTES += len(r.content)
             if r.status_code == 200:
                 data = r.json()
                 if DEBUG:
@@ -130,3 +136,7 @@ def parse_any_date(text: str) -> pd.Timestamp | None:
         return pd.Timestamp(y, m, d)
     except (ValueError, TypeError):
         return None
+
+
+def mb_used() -> str:
+    return f"{BYTES / 1e6:,.1f} MB"
