@@ -1,8 +1,10 @@
 {
-  "downloaded_at": "2026-12-07T00:44:43",
+  "downloaded_at": "2026-12-15T01:15:38",
   "list": "universe.csv",
   "years": 3,
-  "n_series": 1110,
+  "n_series": 1114,
   "stale_dropped": [],
-  "failed": {}
+  "failed": {
+    "حفارس": "no answer from https://cdn.tsetmc.com/api/ClosingPrice/GetClosingPriceDailyList/35424116338766901/19 (HTTP 502)"
+  }
 }

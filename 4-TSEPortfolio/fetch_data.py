@@ -261,6 +261,8 @@ def main() -> int:
     try:
         idx = fetch_index()
         idx.to_csv(RAW / "TEDPIX.csv", index=False, encoding="utf-8-sig")
+        # full index history (small file, pushed to GitHub) for the long-history models of parliament.ipynb
+        idx[["date", "jdate", "close"]].to_csv(DATA / "tedpix_full.csv", index=False, encoding="utf-8-sig")
         print(f"   ✓ {len(idx)} days")
     except Exception as e:
         idx = None

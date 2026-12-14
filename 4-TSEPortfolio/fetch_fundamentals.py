@@ -13,6 +13,7 @@ history builds up over time.
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 import time
 from datetime import datetime
@@ -68,7 +69,7 @@ def main() -> int:
             sec = info.get("sector") or {}
             row = {"code": a.code, "symbol": a.symbol,
                    "sector": str(sec.get("lSecVal", "")).strip(),
-                   "fund_type": str(info.get("faraDesc", "")).replace("نوع صندوق:", "").strip(),
+                   "fund_type": re.sub(r"نوع\s*صندوق\s*:\s*", "", str(info.get("faraDesc") or "")).strip(),
                    "yval": info.get("yVal"),
                    "eps": num(eps.get("epsValue")), "eps_est": num(eps.get("estimatedEPS")),
                    "sector_pe": num(eps.get("sectorPE")), "shares": num(info.get("zTitad"))}

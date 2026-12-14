@@ -78,6 +78,19 @@ def load_prices(code: str) -> pd.DataFrame | None:
     return pd.read_csv(path, parse_dates=["date"]).set_index("date") if path.exists() else None
 
 
+def write_market_flow() -> None:
+    """Whole-market individual/institutional flow per day, full history (data/market_flow.csv, billion rial)."""
+    parts = []
+    for f in RAW.glob("*.csv"):
+        d = pd.read_csv(f, parse_dates=["date"])
+        parts.append(d[["date", "buy_i_val", "sell_i_val", "buy_n_val", "sell_n_val"]])
+    if not parts:
+        return
+    m = pd.concat(parts).groupby("date").sum(min_count=1) / 1e9
+    m["n_symbols"] = pd.concat(parts).groupby("date").size()
+    m.round(2).to_csv(DATA / "market_flow.csv")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", default="universe.csv")
@@ -165,6 +178,7 @@ def main() -> int:
     long = long[long["date"] >= start][["date", "code", "buy_i_val", "sell_i_val", "buy_i_cnt", "sell_i_cnt"]]
     long[["buy_i_val", "sell_i_val"]] = (long[["buy_i_val", "sell_i_val"]] / 1e6).round(1)   # million rial
     long.to_csv(DATA / "flows.csv", index=False)
+    write_market_flow()
     print(f"\nSaved data/flows.csv: {len(frames)} symbols, {len(long):,} rows   (internet used: {tc.mb_used()})")
     if failed:
         print(f"Problems ({len(failed)}): " + ", ".join(list(failed)[:15]))
