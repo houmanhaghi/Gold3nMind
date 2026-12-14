@@ -1,12 +1,16 @@
 """
-fetch_flows.py — individual vs institutional money flow (پول حقیقی و حقوقی) per symbol,
-from TSETMC. Output: data/flows.csv (last N years, long format).
+fetch_flows.py — individual vs institutional money flow per symbol, from TSETMC.
+
+Outputs
+    data/raw_flows/<CODE>.csv   whole history of each symbol
+    data/flows.csv              every symbol in raw_flows, last --years years, long format
+    data/market_flow.csv        whole-market flow per day since 2008 (billion rial)
 
 Run it AFTER fetch_data.py, with VPN OFF.
 
-    python fetch_flows.py                          # your symbols + the 300 most liquid of universe.csv
-    python fetch_flows.py --top 500                # more symbols
-    python fetch_flows.py --list symbols.csv --top 0   # only your own list
+    python3 fetch_flows.py                              # your symbols + the 300 most liquid of universe.csv
+    python3 fetch_flows.py --top 500                    # more symbols
+    python3 fetch_flows.py --list symbols.csv --top 0   # only your own list
 
 Internet: TSETMC only gives the WHOLE history of a symbol (about 0.3-1.3 MB each).
 So the first run downloads the full history once. Later runs only ask for the missing
@@ -24,7 +28,7 @@ import numpy as np
 import pandas as pd
 
 import tse_common as tc
-from tse_common import get_json, normalize
+from tse_common import asset_class, get_json, normalize
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -78,16 +82,54 @@ def load_prices(code: str) -> pd.DataFrame | None:
     return pd.read_csv(path, parse_dates=["date"]).set_index("date") if path.exists() else None
 
 
+def flow_groups() -> dict:
+    """code -> 'equity', 'fixed_income' or 'gold' (from assets.csv and, if present, fundamentals.csv)."""
+    a = pd.read_csv(DATA / "assets.csv", dtype=str).fillna("") if (DATA / "assets.csv").exists() else pd.DataFrame()
+    ft = {}
+    if (DATA / "fundamentals.csv").exists():
+        fu = pd.read_csv(DATA / "fundamentals.csv", dtype=str).fillna("")
+        ft = dict(zip(fu["code"], fu.get("fund_type", pd.Series("", index=fu.index))))
+    out = {}
+    for r in a.itertuples(index=False):
+        cls = asset_class(r.kind, getattr(r, "name", ""), ft.get(r.code, ""), r.symbol)
+        out[r.code] = {"fixed_income": "fixed_income", "gold_commodity": "gold"}.get(cls, "equity")
+    return out
+
+
 def write_market_flow() -> None:
-    """Whole-market individual/institutional flow per day, full history (data/market_flow.csv, billion rial)."""
+    """Whole-market individual/institutional flow per day, full history (data/market_flow.csv, billion rial).
+
+    buy_i_val, sell_i_val, buy_n_val, sell_n_val : the EQUITY market only (stocks and equity funds).
+    fi_*, gold_* : the same for fixed-income funds and gold/commodity funds. Individuals buying
+    fixed-income funds is money leaving stocks, so it must not be counted as market inflow.
+    """
+    groups = flow_groups()
     parts = []
     for f in RAW.glob("*.csv"):
         d = pd.read_csv(f, parse_dates=["date"])
-        parts.append(d[["date", "buy_i_val", "sell_i_val", "buy_n_val", "sell_n_val"]])
+        # days added by the small day endpoint have no institutional values: total value - individual value
+        miss = d["buy_n_val"].isna()
+        if miss.any():
+            prices = load_prices(f.stem)
+            if prices is not None:
+                tot = prices["value"].reindex(d["date"]).values
+                d.loc[miss, "buy_n_val"] = (tot - d["buy_i_val"].values)[miss.values]
+                d.loc[miss, "sell_n_val"] = (tot - d["sell_i_val"].values)[miss.values]
+        d["group"] = groups.get(f.stem, "equity")
+        parts.append(d[["date", "group", "buy_i_val", "sell_i_val", "buy_n_val", "sell_n_val"]])
     if not parts:
         return
-    m = pd.concat(parts).groupby("date").sum(min_count=1) / 1e9
-    m["n_symbols"] = pd.concat(parts).groupby("date").size()
+    allf = pd.concat(parts)
+    cols = ["buy_i_val", "sell_i_val", "buy_n_val", "sell_n_val"]
+    g = allf.groupby(["date", "group"])[cols].sum(min_count=1).unstack("group") / 1e9
+    m = pd.DataFrame(index=g.index)
+    for c in cols:
+        m[c] = g[(c, "equity")] if (c, "equity") in g else np.nan
+    for grp, pre in (("fixed_income", "fi"), ("gold", "gold")):
+        if ("buy_i_val", grp) in g:
+            m[f"{pre}_net_i"] = g[("buy_i_val", grp)].fillna(0) - g[("sell_i_val", grp)].fillna(0)
+            m[f"{pre}_turnover"] = g[("buy_i_val", grp)].fillna(0) + g[("buy_n_val", grp)].fillna(0)
+    m["n_symbols"] = allf[allf["group"] == "equity"].groupby("date").size()
     m.round(2).to_csv(DATA / "market_flow.csv")
 
 
@@ -95,7 +137,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", default="universe.csv")
     ap.add_argument("--top", type=int, default=300, help="most liquid symbols to include (0 = only mine=1 / whole list if no values)")
-    ap.add_argument("--years", type=float, default=3)
+    ap.add_argument("--years", type=float, default=10, help="years kept in data/flows.csv (default 10)")
     ap.add_argument("--max-age-days", type=int, default=30, help="refresh full history at most this often")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
@@ -140,7 +182,7 @@ def main() -> int:
             if old is not None and len(old):
                 if incremental is None:
                     incremental = day_endpoint_works(ins, old)
-                    print(f"   (day-by-day updates {'work ✓ — later runs will be tiny' if incremental else 'not available; full refresh every ' + str(args.max_age_days) + ' days'})")
+                    print(f"   (day-by-day updates {'work - later runs will be tiny' if incremental else 'not available; full refresh every ' + str(args.max_age_days) + ' days'})")
                 if incremental:
                     prices = load_prices(code)
                     if prices is not None:
@@ -157,7 +199,7 @@ def main() -> int:
                         df = pd.concat([old, pd.DataFrame(new_rows, columns=COLS)], ignore_index=True)
                         how = f"+{len(new_rows)} days"
                 elif age < args.max_age_days:
-                    df, how = old, "↺ recent enough"
+                    df, how = old, "recent enough"
             if df is None:
                 df = fetch_history(ins)
                 how = f"{len(df)} days (full history)"
@@ -165,14 +207,18 @@ def main() -> int:
             df = df.sort_values("date").drop_duplicates("date", keep="last")
             df.to_csv(path, index=False)
             frames[code] = df
-            print(f"{prefix}  ✓ {how}")
+            print(f"{prefix}  ok {how}")
         except Exception as e:
             failed[code] = str(e)
-            print(f"{prefix}  ✗ {e}")
+            print(f"{prefix}  FAILED {e}")
 
     if not frames:
         print("Nothing downloaded. VPN off?")
         return 1
+    # flows.csv always covers every symbol that has a saved history, not only this run's
+    for f in RAW.glob("*.csv"):
+        if f.stem not in frames:
+            frames[f.stem] = pd.read_csv(f, parse_dates=["date"])
     start = today - pd.DateOffset(days=int(365.25 * args.years))
     long = pd.concat([f.assign(code=c) for c, f in frames.items()], ignore_index=True)
     long = long[long["date"] >= start][["date", "code", "buy_i_val", "sell_i_val", "buy_i_cnt", "sell_i_cnt"]]

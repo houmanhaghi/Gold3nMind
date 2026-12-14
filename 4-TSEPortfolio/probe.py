@@ -2,13 +2,13 @@
 probe.py — checks the data sources and writes probe_report.txt.
 Run it with VPN OFF and send probe_report.txt if anything fails.
 
-    python probe.py
+    python3 probe.py
 """
 import json
 import traceback
 from pathlib import Path
 
-from tse_common import SESSION
+from tse_common import LEX, SESSION
 
 HERE = Path(__file__).resolve().parent
 TS = "https://cdn.tsetmc.com/api"
@@ -21,9 +21,9 @@ CHECKS = [
     ("market map 1/1", f"{TS}/ClosingPrice/GetMarketMap", {"market": 1, "size": 1920, "sector": 0, "typeSelected": 1}),
     ("market map 2/1", f"{TS}/ClosingPrice/GetMarketMap", {"market": 2, "size": 1920, "sector": 0, "typeSelected": 1}),
     ("index companies", f"{TS}/ClosingPrice/GetIndexCompany/32097828799138957", None),
-    ("instrument info فملی", f"{TS}/Instrument/GetInstrumentInfo/35425587644337450", None),
-    ("search 'ا'", f"{TS}/Instrument/GetInstrumentSearch/ا", None),
-    ("search 'اهرم'", f"{TS}/Instrument/GetInstrumentSearch/اهرم", None),
+    ("instrument info FMELI", f"{TS}/Instrument/GetInstrumentInfo/35425587644337450", None),
+    ("search first letter", f"{TS}/Instrument/GetInstrumentSearch/{LEX['search_letters'][0]}", None),
+    ("search a fund name", f"{TS}/Instrument/GetInstrumentSearch/{LEX['asset_class_words']['leveraged'][0]}", None),
 ]
 
 
@@ -77,7 +77,7 @@ def prices_end_to_end():
 
 
 section("tgju dollar (full parse)", tgju_end_to_end)
-section("فملی prices (full parse)", prices_end_to_end)
+section("FMELI prices (full parse)", prices_end_to_end)
 
 report = HERE / "probe_report.txt"
 report.write_text("\n".join(lines), encoding="utf-8")

@@ -1,10 +1,14 @@
 """
 fetch_fundamentals.py — today's snapshot of each symbol from TSETMC:
 industry, fund type, estimated EPS, the industry's P/E, and for funds the NAV
-(ارزش ابطال), so the notebook can compute P/E and fund bubbles (حباب).
+(redemption price), so the notebook can compute P/E and fund premiums ("bubbles").
 
-    python fetch_fundamentals.py                       (VPN OFF, after fetch_data.py)
-    python fetch_fundamentals.py --list symbols.csv    # only your own list
+    python3 fetch_fundamentals.py                       (VPN OFF, after fetch_data.py)
+    python3 fetch_fundamentals.py --list symbols.csv    # only your own list
+    python3 fetch_fundamentals.py --funds-only          # only funds' NAV (fast; run it daily to build a NAV history)
+
+Run the full version (no options) at least once a week: it gives the industry of every stock,
+which the House of Commons needs to group the market.
 
 About 1 KB per symbol (~2 MB for the whole market). TSETMC only has TODAY's NAV,
 so every run also appends to data/nav_history.csv: run it weekly and a NAV
@@ -22,7 +26,7 @@ from pathlib import Path
 import pandas as pd
 
 import tse_common as tc
-from tse_common import get_json, normalize
+from tse_common import LEX, get_json, normalize
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -40,6 +44,7 @@ def num(x):
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--list", default=None, help="limit to the symbols of this CSV")
+    ap.add_argument("--funds-only", action="store_true", help="only funds (NAV); other rows are kept as they are")
     ap.add_argument("--debug", action="store_true")
     args = ap.parse_args()
     tc.DEBUG = args.debug
@@ -52,6 +57,8 @@ def main() -> int:
             t = pd.read_csv(p, dtype=str).fillna("")
             if "ins_code" in t:
                 ins_of |= {normalize(s): i for s, i in zip(t["symbol"], t["ins_code"]) if i}
+    if args.funds_only:
+        assets = assets[assets["kind"] == "fund"]
     if args.list:
         keep = set(pd.read_csv(HERE / args.list, dtype=str)["symbol"].map(normalize))
         assets = assets[assets["symbol"].map(normalize).isin(keep)]
@@ -69,7 +76,7 @@ def main() -> int:
             sec = info.get("sector") or {}
             row = {"code": a.code, "symbol": a.symbol,
                    "sector": str(sec.get("lSecVal", "")).strip(),
-                   "fund_type": re.sub(r"نوع\s*صندوق\s*:\s*", "", str(info.get("faraDesc") or "")).strip(),
+                   "fund_type": re.sub(LEX["fund_type_prefix_regex"], "", str(info.get("faraDesc") or "")).strip(),
                    "yval": info.get("yVal"),
                    "eps": num(eps.get("epsValue")), "eps_est": num(eps.get("estimatedEPS")),
                    "sector_pe": num(eps.get("sectorPE")), "shares": num(info.get("zTitad"))}
@@ -88,7 +95,11 @@ def main() -> int:
 
     df = pd.DataFrame(rows)
     df["fetched_at"] = datetime.now().isoformat(timespec="minutes")
-    df.to_csv(DATA / "fundamentals.csv", index=False, encoding="utf-8-sig")
+    out_path = DATA / "fundamentals.csv"
+    if (args.funds_only or args.list) and out_path.exists():      # partial run: keep the other rows
+        old = pd.read_csv(out_path, dtype={"nav_date": str})
+        df = pd.concat([old[~old["code"].isin(df["code"])], df], ignore_index=True)
+    df.to_csv(out_path, index=False, encoding="utf-8-sig")
 
     if "nav" in df:
         snap = df.dropna(subset=["nav"])[["nav_date", "code", "nav"]].rename(columns={"nav_date": "date"})
@@ -100,7 +111,7 @@ def main() -> int:
     print(f"fundamentals.csv: {len(df)} symbols "
           f"({df['nav'].notna().sum() if 'nav' in df else 0} funds with NAV)   (internet used: {tc.mb_used()})")
     if failed:
-        print(f"skipped {len(failed)}: " + "، ".join(failed[:15]))
+        print(f"skipped {len(failed)}: " + ", ".join(failed[:15]))
     return 0
 
 

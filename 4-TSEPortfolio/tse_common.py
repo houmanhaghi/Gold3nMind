@@ -1,9 +1,10 @@
-"""Shared helpers for the data scripts (HTTP, Persian text, Jalali dates)."""
+"""Shared helpers for the data scripts: HTTP, Persian text normalisation, Jalali dates."""
 from __future__ import annotations
 
 import json
 import random
 import time
+from pathlib import Path
 
 import pandas as pd
 import requests
@@ -42,25 +43,51 @@ def get_json(url: str, params: dict | None = None, headers: dict | None = None, 
 
 
 # ----------------------------------------------------------------------------- Persian text
-_DIGITS = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+# All Persian strings live in lexicon_fa.json (data), so no source file contains Persian text.
+HERE = Path(__file__).resolve().parent
+LEX = json.loads((HERE / "lexicon_fa.json").read_text(encoding="utf-8"))
+_DIGITS = str.maketrans(LEX["digits_from"], LEX["digits_to"])
+_CHARS = LEX["char_map"]
+_LATIN = LEX["latin"]
 
 
 def normalize(text) -> str:
-    """TSETMC mixes Arabic ي/ك with Persian ی/ک; make both sides comparable."""
-    return (str(text).replace("ي", "ی").replace("ك", "ک").replace("ة", "ه")
-            .replace("‌", "").replace(" ", "").translate(_DIGITS).strip())
+    """TSETMC mixes Arabic and Persian letters (yeh, kaf) and digits; make both sides comparable."""
+    t = str(text)
+    for a, b in _CHARS.items():
+        t = t.replace(a, b)
+    return t.translate(_DIGITS).strip()
 
 
-_LATIN = {
-    "ا": "a", "آ": "a", "أ": "a", "ب": "b", "پ": "p", "ت": "t", "ث": "s", "ج": "j", "چ": "ch",
-    "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "ژ": "zh", "س": "s", "ش": "sh",
-    "ص": "s", "ض": "z", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "gh", "ک": "k",
-    "گ": "g", "ل": "l", "م": "m", "ن": "n", "و": "v", "ه": "h", "ی": "y", "ئ": "y", "ؤ": "v",
-}
+def to_number_text(text) -> str:
+    """Persian/Arabic digits -> ASCII, thousands separators removed."""
+    t = str(text).translate(_DIGITS)
+    for sep in LEX["thousands_sep"]:
+        t = t.replace(sep, "")
+    return t.strip()
+
+
+def has_any(text, words) -> bool:
+    n = normalize(text)
+    return any(normalize(w) in n for w in words)
+
+
+ASSET_CLASSES = ("gold_commodity", "fixed_income", "leveraged", "mixed", "real_estate")
+
+
+def asset_class(kind: str, name: str = "", fund_type: str = "", symbol: str = "") -> str:
+    """'stock', 'equity_fund' or one of ASSET_CLASSES, from the fund's name, type and ticker."""
+    if str(kind) != "fund":
+        return "stock"
+    text = f"{name} {fund_type} {symbol}"
+    for cls in ASSET_CLASSES:
+        if has_any(text, LEX["asset_class_words"][cls]):
+            return cls
+    return "equity_fund"
 
 
 def translit(symbol: str) -> str:
-    """Rough Latin code for chart labels: 'وخارزم' -> 'VKHARZM'."""
+    """Rough Latin code for chart labels and file names (e.g. VKHARZM)."""
     s = normalize(symbol)
     out = "".join(_LATIN.get(ch, ch if ch.isascii() and ch.isalnum() else "") for ch in s)
     return (out or "X").upper()

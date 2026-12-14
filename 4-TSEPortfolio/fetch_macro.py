@@ -4,8 +4,8 @@ Emami coin and the global gold ounce, from tgju.org. Output: data/macro.csv
 
 Run it next to fetch_data.py (VPN OFF; tgju is an Iranian site).
 
-    python fetch_macro.py
-    python fetch_macro.py --debug
+    python3 fetch_macro.py
+    python3 fetch_macro.py --debug
 
 Manual override: if tgju does not work, put your own file in data/manual/,
 named DOLLAR.csv, GOLD18.csv, COIN.csv or OUNCE.csv, with two columns:
@@ -23,7 +23,7 @@ from pathlib import Path
 import pandas as pd
 
 import tse_common as tc
-from tse_common import get_json, jalali_str, parse_any_date
+from tse_common import get_json, jalali_str, parse_any_date, to_number_text
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "data"
@@ -31,16 +31,16 @@ MANUAL = DATA / "manual"
 
 TGJU = "https://api.tgju.org/v1/market/indicator/summary-table-data/{slug}"
 ITEMS = {                      # our name -> tgju page
-    "DOLLAR": "price_dollar_rl",   # دلار بازار آزاد (ریال)
-    "GOLD18": "geram18",           # طلای ۱۸ عیار، هر گرم (ریال)
-    "COIN": "sekee",               # سکه امامی (ریال)
-    "OUNCE": "ons",                # انس جهانی طلا (دلار)
+    "DOLLAR": "price_dollar_rl",   # free-market US dollar (rial)
+    "GOLD18": "geram18",           # 18k gold, per gram (rial)
+    "COIN": "sekee",               # Emami gold coin (rial)
+    "OUNCE": "ons",                # global gold ounce (US dollar)
 }
 _TAGS = re.compile(r"<[^>]+>")
 
 
 def _num(text: str) -> float | None:
-    t = _TAGS.sub("", str(text)).translate(tc._DIGITS).replace(",", "").replace("٬", "").strip()
+    t = to_number_text(_TAGS.sub("", str(text)))
     try:
         return float(t)
     except ValueError:
@@ -55,8 +55,8 @@ def parse_rows(rows: list) -> pd.Series:
         cells = list(r.values()) if isinstance(r, dict) else list(r)
         date = None
         for c in cells:
-            t = _TAGS.sub("", str(c)).strip()
-            if re.fullmatch(r"[\d۰-۹]{4}[/-][\d۰-۹]{1,2}[/-][\d۰-۹]{1,2}", t):
+            t = to_number_text(_TAGS.sub("", str(c)))
+            if re.fullmatch(r"\d{4}[/-]\d{1,2}[/-]\d{1,2}", t):
                 d = parse_any_date(t)
                 if d is not None and (date is None or d.year > 1900):
                     date = d
@@ -106,13 +106,13 @@ def main() -> int:
     for name, slug in ITEMS.items():
         s = read_manual(name)
         if s is not None:
-            print(f"• {name}: {len(s)} days from data/manual/{name}.csv")
+            print(f"- {name}: {len(s)} days from data/manual/{name}.csv")
         else:
             try:
                 s = fetch_tgju(slug)
-                print(f"• {name}: {len(s)} days from tgju ({jalali_str(s.index[0])} → {jalali_str(s.index[-1])})")
+                print(f"- {name}: {len(s)} days from tgju ({jalali_str(s.index[0])} -> {jalali_str(s.index[-1])})")
             except Exception as e:
-                print(f"• {name}: ✗ {e}")
+                print(f"- {name}: FAILED {e}")
                 continue
         series[name] = s[~s.index.duplicated(keep="last")]
 

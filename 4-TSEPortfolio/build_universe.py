@@ -2,8 +2,8 @@
 build_universe.py — make universe.csv: every stock and every exchange-traded fund
 on TSETMC, so fetch_data.py can download the whole market.
 
-    python build_universe.py              (VPN OFF)
-    python fetch_data.py --list universe.csv
+    python3 build_universe.py              (VPN OFF)
+    python3 fetch_data.py --list universe.csv
 
 It tries three ways to get the list of instruments and uses the first that works:
   1. TSETMC market watch
@@ -12,8 +12,8 @@ It tries three ways to get the list of instruments and uses the first that works
 Bonds, options, futures, rights and certificates are removed by name.
 Your own symbols.csv is merged in, so your holdings keep their codes and mine=1.
 
-    python build_universe.py --method search     # force one method
-    python build_universe.py --sectors           # also look up each company's industry (+15 min)
+    python3 build_universe.py --method search     # force one method
+    python3 build_universe.py --sectors           # also look up each company's industry (+15 min)
 """
 from __future__ import annotations
 
@@ -26,16 +26,13 @@ from pathlib import Path
 import pandas as pd
 
 import tse_common as tc
-from tse_common import get_json, normalize, translit
+from tse_common import LEX, get_json, has_any, normalize, translit
 
 HERE = Path(__file__).resolve().parent
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}
-LETTERS = "ابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی"
-
-# names that are NOT stocks/ETFs (normalized: no spaces, Persian ی/ک)
-EXCLUDE = ["اختیار", "آتی", "مرابحه", "اجاره", "صکوک", "اخزا", "خزانه", "مشارکت", "سلف", "منفعت",
-           "گواهی", "تسهیلات", "حقتقدم", "اسناد", "اوراق", "سپرده", "رهنی", "استصناع", "قرارداد"]
+LETTERS = LEX["search_letters"]            # the alphabet, for search harvesting
+EXCLUDE = LEX["not_equity_words"]          # names that are NOT stocks/ETFs (bonds, options, certificates...)
 
 
 def _pick(d: dict, *keys):
@@ -113,11 +110,12 @@ METHODS = {"watch": via_market_watch, "map": via_market_map, "search": via_searc
 def classify(df: pd.DataFrame) -> pd.DataFrame:
     df = df[(df["symbol"] != "") & (df["ins_code"] != "")].copy()
     name = df["name"].map(normalize)
-    df["kind"] = ["fund" if "صندوق" in n else "stock" for n in name]
-    bad = name.map(lambda n: any(w in n for w in EXCLUDE)) & (df["kind"] == "stock")
+    df["kind"] = ["fund" if normalize(LEX["fund_word"]) in n else "stock" for n in name]
+    bad = name.map(lambda n: has_any(n, EXCLUDE)) & (df["kind"] == "stock")
     df = df[~bad & ~df["symbol"].str.contains(r"\d")]                     # bonds, options, futures...
     tickers = set(df["symbol"])
-    df = df[~df["symbol"].map(lambda s: s.endswith("ح") and s[:-1] in tickers)]  # rights
+    suffix = LEX["rights_suffix"]
+    df = df[~df["symbol"].map(lambda s: s.endswith(suffix) and s[:-1] in tickers)]  # subscription rights
     return df.drop_duplicates("ins_code").drop_duplicates("symbol")
 
 
@@ -151,14 +149,14 @@ def main() -> int:
         try:
             print(f"• method '{name}' ...")
             rows = METHODS[name]()
-            print(f"  → {len(rows)} instruments")
+            print(f"  -> {len(rows)} instruments")
         except Exception as e:
-            print(f"  ✗ {e}")
+            print(f"  FAILED {e}")
             rows = []
         if len(rows) >= 300:
             break
     if not rows:
-        print("Nothing found. VPN off? Run: python probe.py  and send me probe_report.txt")
+        print("Nothing found. VPN off? Run: python3 probe.py  and send me probe_report.txt")
         return 1
 
     uni = classify(pd.DataFrame(rows))
@@ -175,7 +173,7 @@ def main() -> int:
     out.to_csv(HERE / "universe.csv", index=False, encoding="utf-8-sig")
     print(f"\nuniverse.csv: {len(out)} symbols "
           f"({(out['kind'] == 'stock').sum()} stocks, {(out['kind'] == 'fund').sum()} funds)")
-    print("Check a few rows of universe.csv; then:  python fetch_data.py --list universe.csv")
+    print("Check a few rows of universe.csv; then:  python3 fetch_data.py --list universe.csv")
     return 0
 
 

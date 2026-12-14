@@ -2,7 +2,7 @@
 probe2.py — checks the data sources for phase 2 (money flow, fund NAV, EPS) and
 writes probe2_report.txt. Run it with VPN OFF and send me probe2_report.txt.
 
-    python probe2.py
+    python3 probe2.py
 """
 import json
 import traceback
@@ -16,14 +16,14 @@ REF = {"Referer": "https://www.tsetmc.com/"}
 FMELI, AYAR, AHROM = "35425587644337450", "34144395039913458", "17914401175772326"
 
 CHECKS = [
-    ("money flow history (فملی)", f"{TS}/ClientType/GetClientTypeHistory/{FMELI}"),
-    ("money flow history, last 30 (فملی)", f"{TS}/ClientType/GetClientTypeHistory/{FMELI}/30"),
-    ("money flow today (فملی)", f"{TS}/ClientType/GetClientType/{FMELI}/1/0"),
-    ("instrument info / EPS (فملی)", f"{TS}/Instrument/GetInstrumentInfo/{FMELI}"),
-    ("closing price info (فملی)", f"{TS}/ClosingPrice/GetClosingPriceInfo/{FMELI}"),
-    ("ETF NAV (عیار)", f"{TS}/Fund/GetETFByInsCode/{AYAR}"),
-    ("ETF NAV (اهرم)", f"{TS}/Fund/GetETFByInsCode/{AHROM}"),
-    ("instrument info (اهرم)", f"{TS}/Instrument/GetInstrumentInfo/{AHROM}"),
+    ("money flow history (FMELI)", f"{TS}/ClientType/GetClientTypeHistory/{FMELI}"),
+    ("money flow history, last 30 (FMELI)", f"{TS}/ClientType/GetClientTypeHistory/{FMELI}/30"),
+    ("money flow today (FMELI)", f"{TS}/ClientType/GetClientType/{FMELI}/1/0"),
+    ("instrument info / EPS (FMELI)", f"{TS}/Instrument/GetInstrumentInfo/{FMELI}"),
+    ("closing price info (FMELI)", f"{TS}/ClosingPrice/GetClosingPriceInfo/{FMELI}"),
+    ("ETF NAV (AYAR)", f"{TS}/Fund/GetETFByInsCode/{AYAR}"),
+    ("ETF NAV (AHROM)", f"{TS}/Fund/GetETFByInsCode/{AHROM}"),
+    ("instrument info (AHROM)", f"{TS}/Instrument/GetInstrumentInfo/{AHROM}"),
 ]
 
 
