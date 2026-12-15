@@ -8,9 +8,9 @@ Outputs
 
 Run it AFTER fetch_data.py, with VPN OFF.
 
-    python3 fetch_flows.py                              # your symbols + the 300 most liquid of universe.csv
-    python3 fetch_flows.py --top 500                    # more symbols
-    python3 fetch_flows.py --list symbols.csv --top 0   # only your own list
+    python3 downloaders/fetch_flows.py                              # your symbols + the 300 most liquid of universe.csv
+    python3 downloaders/fetch_flows.py --top 500                    # more symbols
+    python3 downloaders/fetch_flows.py --list symbols.csv --top 0   # only your own list
 
 Internet: TSETMC only gives the WHOLE history of a symbol (about 0.3-1.3 MB each).
 So the first run downloads the full history once. Later runs only ask for the missing
@@ -18,6 +18,11 @@ days (a few hundred bytes each) if the server supports it; the script checks thi
 itself and otherwise refreshes the full history at most every --max-age-days days.
 """
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 
 import argparse
 import sys
@@ -30,7 +35,7 @@ import pandas as pd
 import tse_common as tc
 from tse_common import asset_class, get_json, normalize
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 DATA = HERE / "data"
 RAW = DATA / "raw_flows"
 TS = "https://cdn.tsetmc.com/api"

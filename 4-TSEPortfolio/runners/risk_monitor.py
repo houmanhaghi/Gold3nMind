@@ -5,13 +5,13 @@ fear & greed, and warnings for your own holdings. Writes reports/risk_report.htm
 
 Run it after the fetch scripts:
 
-    python3 risk_monitor.py                 # report + alerts only if something changed
-    python3 risk_monitor.py --summary       # always send a short summary (e.g. weekly)
-    python3 risk_monitor.py --no-alerts     # report only
-    python3 risk_monitor.py --base https://raw.githubusercontent.com/houmanhaghi/Gold3nMind/main/4-TSEPortfolio
+    python3 runners/risk_monitor.py                 # report + alerts only if something changed
+    python3 runners/risk_monitor.py --summary       # always send a short summary (e.g. weekly)
+    python3 runners/risk_monitor.py --no-alerts     # report only
+    python3 runners/risk_monitor.py --base https://raw.githubusercontent.com/houmanhaghi/Gold3nMind/main/4-TSEPortfolio
                                             # read the data from GitHub instead of the local folder
 
-Alerts are configured in alerts.json (never pushed to GitHub). See alerts.example.json.
+Alerts are configured in bot/alerts.json (never pushed to GitHub). See bot/alerts.example.json.
 
 The rule itself lives in lords.py and is the one tested in parliament.ipynb (2008-2026 history).
 The moving-average length is the one parliament.ipynb chose last time it ran on this computer
@@ -19,23 +19,27 @@ The moving-average length is the one parliament.ipynb chose last time it ran on 
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "bot"))     # message sending lives in bot/
+
 import argparse
 import base64
 import io
 import json
-import smtplib
 import sys
-from email.mime.text import MIMEText
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import requests
 
 import lords as C
+from alerts import load_config, send_alerts
 from tse_common import LEX, has_any, jalali_str
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 LABELS = {"downtrend": "index below its 100-day average", "falling": "index fell over 20 days",
           "overheat": "index far above its 1-year average", "volatility": "index moving violently",
           "outflow": "individuals taking money out"}
@@ -210,32 +214,6 @@ table{{border-collapse:collapse;margin:8px 0}} td,th{{border:1px solid #ddd;padd
     out_path.write_text(html, encoding="utf-8")
 
 
-# ----------------------------------------------------------------------------- alerts
-def send_alerts(cfg: dict, text: str) -> list[str]:
-    sent = []
-    for name, base in (("bale", "https://tapi.bale.ai"), ("telegram", "https://api.telegram.org")):
-        c = cfg.get(name) or {}
-        if c.get("token") and c.get("chat_id"):
-            try:
-                r = requests.post(f"{base}/bot{c['token']}/sendMessage",
-                                  json={"chat_id": c["chat_id"], "text": text}, timeout=20)
-                sent.append(f"{name}: {'ok' if r.ok else r.status_code}")
-            except Exception as e:
-                sent.append(f"{name}: {type(e).__name__}")
-    e = cfg.get("email") or {}
-    if e.get("smtp_host") and e.get("to"):
-        try:
-            msg = MIMEText(text, _charset="utf-8")
-            msg["Subject"], msg["From"], msg["To"] = "TSE risk monitor", e["user"], e["to"]
-            with smtplib.SMTP_SSL(e["smtp_host"], int(e.get("port", 465)), timeout=30) as s:
-                s.login(e["user"], e["password"])
-                s.send_message(msg)
-            sent.append("email: ok")
-        except Exception as ex:
-            sent.append(f"email: {type(ex).__name__}")
-    return sent
-
-
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--base", default=str(HERE), help="folder or URL that contains data/")
@@ -284,8 +262,8 @@ def main() -> int:
 
     changed = (old.get("lords") != state["lords"] or old.get("level") != lab
                or set(old.get("warnings", [])) != set(state["warnings"]))
-    cfg_path = HERE / "alerts.json"
-    if args.no_alerts or not cfg_path.exists() or not (changed or args.summary):
+    cfg = load_config()
+    if args.no_alerts or cfg is None or not (changed or args.summary):
         return 0
     head = "*** HOUSE OF LORDS CHANGED ITS DECISION ***\n" if old.get("lords") not in (None, state["lords"]) else ""
     text = (f"{head}TSE risk monitor - {now['jdate']}\n"
@@ -294,7 +272,7 @@ def main() -> int:
             (f"  (before: {old.get('level')})" if old.get("level") not in (None, lab) else "") +
             f"\nFear & greed: {now['fear_greed']:.0f} ({fg_label(now['fear_greed'])})\n" +
             ("Holdings:\n" + "\n".join(f"- {w}" for w in state["warnings"]) if state["warnings"] else "Holdings: no warnings"))
-    print("alerts:", ", ".join(send_alerts(json.loads(cfg_path.read_text(encoding="utf-8")), text)) or "none configured")
+    print("alerts:", ", ".join(send_alerts(cfg, text)) or "none configured")
     return 0
 
 

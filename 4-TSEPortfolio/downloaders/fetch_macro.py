@@ -4,8 +4,8 @@ Emami coin and the global gold ounce, from tgju.org. Output: data/macro.csv
 
 Run it next to fetch_data.py (VPN OFF; tgju is an Iranian site).
 
-    python3 fetch_macro.py
-    python3 fetch_macro.py --debug
+    python3 downloaders/fetch_macro.py
+    python3 downloaders/fetch_macro.py --debug
 
 Manual override: if tgju does not work, put your own file in data/manual/,
 named DOLLAR.csv, GOLD18.csv, COIN.csv or OUNCE.csv, with two columns:
@@ -14,6 +14,11 @@ named DOLLAR.csv, GOLD18.csv, COIN.csv or OUNCE.csv, with two columns:
 Prices in rial (OUNCE in US dollars). A manual file always wins over tgju.
 """
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 
 import argparse
 import re
@@ -25,7 +30,7 @@ import pandas as pd
 import tse_common as tc
 from tse_common import get_json, jalali_str, parse_any_date, to_number_text
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 DATA = HERE / "data"
 MANUAL = DATA / "manual"
 

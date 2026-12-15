@@ -2,8 +2,8 @@
 build_universe.py — make universe.csv: every stock and every exchange-traded fund
 on TSETMC, so fetch_data.py can download the whole market.
 
-    python3 build_universe.py              (VPN OFF)
-    python3 fetch_data.py --list universe.csv
+    python3 downloaders/build_universe.py              (VPN OFF)
+    python3 downloaders/fetch_data.py --list universe.csv
 
 It tries three ways to get the list of instruments and uses the first that works:
   1. TSETMC market watch
@@ -12,10 +12,15 @@ It tries three ways to get the list of instruments and uses the first that works
 Bonds, options, futures, rights and certificates are removed by name.
 Your own symbols.csv is merged in, so your holdings keep their codes and mine=1.
 
-    python3 build_universe.py --method search     # force one method
-    python3 build_universe.py --sectors           # also look up each company's industry (+15 min)
+    python3 downloaders/build_universe.py --method search     # force one method
+    python3 downloaders/build_universe.py --sectors           # also look up each company's industry (+15 min)
 """
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 
 import argparse
 import re
@@ -28,7 +33,7 @@ import pandas as pd
 import tse_common as tc
 from tse_common import LEX, get_json, has_any, normalize, translit
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}
 LETTERS = LEX["search_letters"]            # the alphabet, for search harvesting
@@ -156,7 +161,7 @@ def main() -> int:
         if len(rows) >= 300:
             break
     if not rows:
-        print("Nothing found. VPN off? Run: python3 probe.py  and send me probe_report.txt")
+        print("Nothing found. VPN off? Run: python3 downloaders/probe.py  and send me probe_report.txt")
         return 1
 
     uni = classify(pd.DataFrame(rows))
@@ -173,7 +178,7 @@ def main() -> int:
     out.to_csv(HERE / "universe.csv", index=False, encoding="utf-8-sig")
     print(f"\nuniverse.csv: {len(out)} symbols "
           f"({(out['kind'] == 'stock').sum()} stocks, {(out['kind'] == 'fund').sum()} funds)")
-    print("Check a few rows of universe.csv; then:  python3 fetch_data.py --list universe.csv")
+    print("Check a few rows of universe.csv; then:  python3 downloaders/fetch_data.py --list universe.csv")
     return 0
 
 

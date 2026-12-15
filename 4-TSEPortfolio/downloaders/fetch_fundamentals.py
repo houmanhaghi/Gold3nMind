@@ -3,9 +3,9 @@ fetch_fundamentals.py — today's snapshot of each symbol from TSETMC:
 industry, fund type, estimated EPS, the industry's P/E, and for funds the NAV
 (redemption price), so the notebook can compute P/E and fund premiums ("bubbles").
 
-    python3 fetch_fundamentals.py                       (VPN OFF, after fetch_data.py)
-    python3 fetch_fundamentals.py --list symbols.csv    # only your own list
-    python3 fetch_fundamentals.py --funds-only          # only funds' NAV (fast; run it daily to build a NAV history)
+    python3 downloaders/fetch_fundamentals.py                       (VPN OFF, after fetch_data.py)
+    python3 downloaders/fetch_fundamentals.py --list symbols.csv    # only your own list
+    python3 downloaders/fetch_fundamentals.py --funds-only          # only funds' NAV (fast; run it daily to build a NAV history)
 
 Run the full version (no options) at least once a week: it gives the industry of every stock,
 which the House of Commons needs to group the market.
@@ -15,6 +15,11 @@ so every run also appends to data/nav_history.csv: run it weekly and a NAV
 history builds up over time.
 """
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 
 import argparse
 import re
@@ -28,7 +33,7 @@ import pandas as pd
 import tse_common as tc
 from tse_common import LEX, get_json, normalize
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 DATA = HERE / "data"
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}

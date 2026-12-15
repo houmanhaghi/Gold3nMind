@@ -2,15 +2,20 @@
 probe3.py - checks the new data sources: treasury-bill yields and a few candidate places
 for fund NAV history. Writes probe3_report.txt. Run it with VPN OFF and send me the report.
 
-    python3 probe3.py
+    python3 downloaders/probe3.py
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 import json
 import traceback
 from pathlib import Path
 
 from tse_common import LEX, SESSION
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}
 AYAR = "34144395039913458"

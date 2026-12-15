@@ -6,25 +6,44 @@
 
 همه‌ی دستورها برای **مک** نوشته شده‌اند (Terminal). همه‌ی کدها و کامنت‌ها انگلیسی‌اند؛ کلمه‌های فارسی که اسکریپت‌ها با متن TSETMC مقایسه می‌کنند (مثل «صندوق» یا «اهرم») فقط در فایل داده‌ی `lexicon_fa.json` هستند.
 
-## فایل‌ها
+## پوشه‌ها و فایل‌ها
 
-| فایل | کار |
-|---|---|
-| `symbols.csv` | سبد خودت (`mine=1`) و چند دارایی برای مقایسه |
-| `build_universe.py` | لیست همه‌ی سهم‌ها و صندوق‌های بورسی را در `universe.csv` می‌سازد |
-| `fetch_data.py` | قیمت روزانه‌ی ۱۰ سال اخیر (یا کل عمر نمادهای جوان‌تر) و کل تاریخچه‌ی شاخص از ۱۳۸۷ |
-| `fetch_flows.py` | پول حقیقی و حقوقی هر نماد، و پول حقیقی کل بازار از ۱۳۸۷ (سهام، درآمد ثابت و طلا جدا) |
-| `fetch_fundamentals.py` | صنعت، نوع صندوق، EPS پیش‌بینی، P/E صنعت و NAV صندوق‌ها (فقط امروز) |
-| `fetch_macro.py` | دلار آزاد، طلای ۱۸، سکه و انس از tgju |
-| `fetch_rates.py` | نرخ سود بدون ریسک بازار: بازده تا سررسید اوراق خزانه (اخزا)، روزانه، از خود TSETMC |
-| `monthly_macro_template.csv` | الگوی آمار ماهانه (نقدینگی، پایه پولی، مسکن، خودرو) که خودت پر می‌کنی |
-| `parliament.ipynb` | **پارلمان سبد:** نقشه‌ی پول، مجلس خواص (چقدر در بازار باشیم)، مجلس عوام (کدام گروه‌ها و کدام دارایی‌ها)، تصمیم امروز و کارنامه |
-| `analysis.ipynb` | کارنامه و امتیاز همه‌ی دارایی‌ها، هیت‌مپ همبستگی، بیمه، آزمایشگاه پارامترها |
-| `lords.py` | قانون مجلس خواص؛ نوت‌بوک پارلمان و `risk_monitor.py` هر دو از همین استفاده می‌کنند |
-| `risk_monitor.py` | دیده‌بانی روزانه: تصمیم مجلس خواص، دماسنج ریسک، ترس و طمع، هشدارهای سبد تو؛ گزارش HTML و پیام در بله/تلگرام/ایمیل |
-| `run_daily.sh` / `run_weekly.sh` | اجرای خودکار همه‌چیز |
-| `tse_common.py` / `lexicon_fa.json` | توابع مشترک (تاریخ شمسی، اتصال به سرورها) و کلمه‌های فارسی |
-| `probe.py` / `probe2.py` / `probe3.py` | تست منابع داده (برای عیب‌یابی) |
+```
+4-TSEPortfolio/
+├── downloaders/   دانلودکننده‌ها: داده را از TSETMC و tgju می‌گیرند (روی مک، VPN خاموش)
+├── notebooks/     نوت‌بوک‌ها: تحلیل و تصمیم (Colab یا مک)
+├── runners/       اجراکننده‌ها و دیده‌بان: کارهای روزانه و هفتگی، و هشدار ریسک
+├── bot/           پیام به بله، تلگرام و ایمیل، و تنظیماتش
+├── utils/         ابزارهای مشترک که بقیه از آن‌ها استفاده می‌کنند
+├── reports/       خروجی‌ها: گزارش‌های HTML و تنظیماتی که نوت‌بوک برای دیده‌بان ذخیره می‌کند
+├── data/          داده‌ها (data/manual/ برای داده‌های دستی)
+├── symbols.csv    سبد خودت (mine=1)؛ اگر خرید یا فروش کردی، این را به‌روز کن
+├── universe.csv   فهرست کل بازار (ساخته‌ی build_universe.py)
+├── requirements.txt
+└── README.md
+```
+
+| پوشه | فایل | کار |
+|---|---|---|
+| `downloaders/` | `build_universe.py` | فهرست همه‌ی سهم‌ها و صندوق‌های بورس را در `universe.csv` می‌سازد |
+| | `fetch_data.py` | قیمت روزانه‌ی ۱۰ سال اخیر و کل تاریخچه‌ی شاخص از ۱۳۸۷ |
+| | `fetch_flows.py` | پول حقیقی و حقوقی هر نماد، و پول حقیقی کل بازار (سهام، درآمد ثابت و طلا جدا) |
+| | `fetch_fundamentals.py` | صنعت، نوع صندوق، EPS، P/E صنعت و NAV صندوق‌ها |
+| | `fetch_macro.py` | دلار آزاد، طلای ۱۸، سکه و انس از tgju |
+| | `fetch_rates.py` | سود سالانه‌ی اوراق خزانه (اخزا) |
+| | `probe.py`, `probe2.py`, `probe3.py` | فقط برای عیب‌یابی منابع داده |
+| `notebooks/` | `parliament.ipynb` | **پارلمان سبد:** نقشه‌ی پول، مجلس خواص (چقدر در بازار باشیم)، مجلس عوام (چه بخریم)، تصمیم امروز و کارنامه |
+| | `analysis.ipynb` | تحلیل اکتشافی: امتیاز همه‌ی دارایی‌ها، هیت‌مپ همبستگی، «هر چند وقت سبد را عوض کنیم؟» و چک‌لیست بازبینی هفتگی |
+| `runners/` | `run_daily.sh` / `run_weekly.sh` | اجرای خودکار همه‌چیز، روزانه و هفتگی |
+| | `risk_monitor.py` | دیده‌بان روزانه: تصمیم مجلس خواص، دماسنج ریسک، ترس و طمع، هشدارهای سبد تو |
+| `bot/` | `alerts.py` | فرستادن پیام به بله، تلگرام یا ایمیل |
+| | `alerts.example.json` | الگوی تنظیمات؛ کپی‌اش `alerts.json` رمزها را نگه می‌دارد و هیچ‌وقت push نمی‌شود |
+| `utils/` | `lords.py` | قانون مجلس خواص؛ نوت‌بوک و دیده‌بان هر دو از همین استفاده می‌کنند |
+| | `tse_common.py` | تاریخ شمسی، اتصال به سرورها، یکدست کردن حروف |
+| | `lexicon_fa.json` | تنها جایی که کلمه‌ی فارسی هست (مثل «صندوق» و «اهرم») |
+| `data/manual/` | `monthly_macro_template.csv` | الگوی آمار ماهانه‌ی اختیاری (نقدینگی، مسکن و...) |
+
+همه‌ی کدها و کامنت‌ها انگلیسی‌اند و همه‌ی دستورها از **پوشه‌ی اصلی پروژه** (`4-TSEPortfolio`) زده می‌شوند.
 
 ## چرا دو مرحله؟
 
@@ -37,11 +56,11 @@ TSETMC و tgju به IPهای خارج از ایران جواب نمی‌دهند
 ### مرحله‌ی ۰: آماده‌سازی (فقط یک بار)
 
 ```bash
-cd ~/path/to/Gold3nMind/4-TSEPortfolio      # مسیر پوشه‌ی خودت
+cd ~/Finance/Gold3nMind/4-TSEPortfolio
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-chmod +x run_daily.sh run_weekly.sh
+chmod +x runners/run_daily.sh runners/run_weekly.sh
 ```
 
 هر بار که Terminal تازه باز می‌کنی، اول `source .venv/bin/activate` را بزن. اول خط باید `(.venv)` ببینی.
@@ -49,21 +68,21 @@ chmod +x run_daily.sh run_weekly.sh
 ### مرحله‌ی ۱: دانلود دیتا (VPN خاموش)
 
 ```bash
-python3 build_universe.py                    # لیست کل بازار (ماهی یک بار کافی است)
-python3 fetch_data.py --list universe.csv    # قیمت‌ها: ۱۰ سال + کل تاریخچه‌ی شاخص
-python3 fetch_macro.py                       # دلار، طلا، سکه و انس
-python3 fetch_flows.py                       # پول حقیقی: سبد تو + ۳۰۰ نماد پرمعامله
-python3 fetch_rates.py                       # نرخ سود اوراق خزانه
-python3 fetch_fundamentals.py                # صنعت همه‌ی سهم‌ها، P/E، NAV و حباب صندوق‌ها
+python3 downloaders/build_universe.py                    # لیست کل بازار (ماهی یک بار کافی است)
+python3 downloaders/fetch_data.py --list universe.csv    # قیمت‌ها: ۱۰ سال + کل تاریخچه‌ی شاخص
+python3 downloaders/fetch_macro.py                       # دلار، طلا، سکه و انس
+python3 downloaders/fetch_flows.py                       # پول حقیقی: سبد تو + ۳۰۰ نماد پرمعامله
+python3 downloaders/fetch_rates.py                       # نرخ سود اوراق خزانه
+python3 downloaders/fetch_fundamentals.py                # صنعت همه‌ی سهم‌ها، P/E، NAV و حباب صندوق‌ها
 ```
 
 ⚠️ `fetch_fundamentals.py` را **بدون گزینه** اجرا کن (نه با `--list symbols.csv`). مجلس عوام برای گروه‌بندی بازار به **صنعت همه‌ی سهم‌ها** نیاز دارد. تا وقتی صنعت‌ها نیامده‌اند، گروه‌های آماری (دارایی‌هایی که با هم حرکت می‌کنند) به کار می‌روند. این اجرا برای کل بازار حدود ۲ مگابایت است.
 
-اگر `fetch_rates.py` خطا داد، `python3 probe3.py` را بزن و فایل `probe3_report.txt` را برایم بفرست.
+اگر `fetch_rates.py` خطا داد، `python3 downloaders/probe3.py` را بزن و فایل `probe3_report.txt` را برایم بفرست.
 
 **بار اولِ نسخه‌ی ۱۰ ساله** طولانی است: فایل‌های قبلی که فقط ۳ سال داشتند، یک بار خودکار به عقب تا ۱۰ سال کامل می‌شوند. حجمش احتمالاً بین چند صد مگابایت تا حدود ۱ گیگابایت است و ممکن است ۱ تا ۲ ساعت طول بکشد. هر اسکریپت آخر کار می‌گوید دقیقاً چقدر اینترنت مصرف کرده. اگر وسطش قطع شد، همان دستور را دوباره بزن تا از جایی که مانده ادامه دهد. از بار دوم فقط روزهای جدید گرفته می‌شوند (چند مگابایت).
 
-اگر ۱۰ سال زیاد بود: `python3 fetch_data.py --list universe.csv --years 5`. ولی هرچه تاریخچه بلندتر باشد، مدل‌های مجلس عوام بهتر یاد می‌گیرند.
+اگر ۱۰ سال زیاد بود: `python3 downloaders/fetch_data.py --list universe.csv --years 5`. ولی هرچه تاریخچه بلندتر باشد، مدل‌های مجلس عوام بهتر یاد می‌گیرند.
 
 ⚠️ دستور `fetch_data` را هر بار **به همان شکلی بزن که بار اول زدی** (با `--list universe.csv`). اگر یک بار بدون آن بزنی، جدول‌ها فقط سبد خودت را نگه می‌دارند.
 
@@ -81,35 +100,35 @@ git push
 
 **روی مک (پیشنهادی):**
 ```bash
-jupyter notebook parliament.ipynb     # یا analysis.ipynb؛ در مرورگر باز می‌شود، بعد Run → Run All Cells
+jupyter notebook notebooks/parliament.ipynb     # یا notebooks/analysis.ipynb؛ در مرورگر باز می‌شود، بعد Run → Run All Cells
 ```
 روی مک، نوت‌بوک داده را مستقیم از پوشه‌ی `data/` می‌خواند و تصمیم‌ها را در `data/decisions_log.csv` ثبت می‌کند. اگر VS Code داری، فایل `.ipynb` را همان‌جا هم می‌توانی باز کنی.
 
 **اجرای بدون باز کردن** (برای اجرای خودکار):
 ```bash
-jupyter nbconvert --to html --execute parliament.ipynb --output-dir reports --ExecutePreprocessor.timeout=3600
+jupyter nbconvert --to html --execute notebooks/parliament.ipynb --output-dir reports --ExecutePreprocessor.timeout=3600
 open reports/parliament.html
 ```
 
 **در Colab:**
-https://colab.research.google.com/github/houmanhaghi/Gold3nMind/blob/main/4-TSEPortfolio/parliament.ipynb
-https://colab.research.google.com/github/houmanhaghi/Gold3nMind/blob/main/4-TSEPortfolio/analysis.ipynb
+https://colab.research.google.com/github/houmanhaghi/Gold3nMind/blob/main/4-TSEPortfolio/notebooks/parliament.ipynb
+https://colab.research.google.com/github/houmanhaghi/Gold3nMind/blob/main/4-TSEPortfolio/notebooks/analysis.ipynb
 
 ### کارهای دوره‌ای
 
-- **هر روز معاملاتی:** `./run_daily.sh` (قیمت، دلار، پول حقیقی، نرخ اوراق، NAV صندوق‌ها و دیده‌بانی ریسک). NAV را TSETMC فقط برای امروز می‌دهد، پس اجرای روزانه کم‌کم تاریخچه‌ی NAV و حباب صندوق‌ها را می‌سازد.
-- **هر هفته:** `./run_weekly.sh` (همه‌ی کارهای روزانه، به‌علاوه‌ی فاندامنتال‌ها، خلاصه‌ی هفتگی در بله، و اجرای کامل `parliament.ipynb`)
-- **هر ماه:** `python3 build_universe.py` تا نمادهای تازه‌وارد اضافه شوند؛ و در نوت‌بوک تحلیل، عدد `INFLATION_ANNUAL` را با آخرین آمار تورم به‌روز کن.
+- **هر روز معاملاتی:** `./runners/run_daily.sh` (قیمت، دلار، پول حقیقی، نرخ اوراق، NAV صندوق‌ها و دیده‌بانی ریسک). NAV را TSETMC فقط برای امروز می‌دهد، پس اجرای روزانه کم‌کم تاریخچه‌ی NAV و حباب صندوق‌ها را می‌سازد.
+- **هر هفته:** `./runners/run_weekly.sh` (همه‌ی کارهای روزانه، به‌علاوه‌ی فاندامنتال‌ها، خلاصه‌ی هفتگی در بله، و اجرای کامل `parliament.ipynb`)
+- **هر ماه:** `python3 downloaders/build_universe.py` تا نمادهای تازه‌وارد اضافه شوند؛ و در نوت‌بوک تحلیل، عدد `INFLATION_ANNUAL` را با آخرین آمار تورم به‌روز کن.
 
 ### گزینه‌های بیشتر
 
 ```bash
-python3 fetch_data.py --only SYMBOL SYMBOL    # فقط چند نماد (نماد فارسی)
-python3 fetch_data.py --years 5               # تاریخچه‌ی کوتاه‌تر
-python3 fetch_data.py --force                 # همه‌چیز را از اول دانلود کن
-python3 fetch_data.py --debug --only SYMBOL   # جواب خام سرور (برای عیب‌یابی)
-python3 fetch_flows.py --top 500              # پول حقیقی برای ۵۰۰ نماد پرمعامله
-python3 build_universe.py --sectors           # صنعت هر نماد را هم بگیر (حدود ۱۵ دقیقه بیشتر)
+python3 downloaders/fetch_data.py --only SYMBOL SYMBOL    # فقط چند نماد (نماد فارسی)
+python3 downloaders/fetch_data.py --years 5               # تاریخچه‌ی کوتاه‌تر
+python3 downloaders/fetch_data.py --force                 # همه‌چیز را از اول دانلود کن
+python3 downloaders/fetch_data.py --debug --only SYMBOL   # جواب خام سرور (برای عیب‌یابی)
+python3 downloaders/fetch_flows.py --top 500              # پول حقیقی برای ۵۰۰ نماد پرمعامله
+python3 downloaders/build_universe.py --sectors           # صنعت هر نماد را هم بگیر (حدود ۱۵ دقیقه بیشتر)
 ```
 
 ## پارلمان سبد (`parliament.ipynb`)
@@ -127,7 +146,18 @@ python3 build_universe.py --sectors           # صنعت هر نماد را هم
 
 **مجلس عوام: کدام گروه‌ها و کدام دارایی‌ها.** سه نماینده پیش‌بینی می‌کنند کدام دارایی‌ها ماه آینده از بقیه جلو می‌زنند: امتیاز دستی، Ridge و Gradient Boosting. وزن هر کدام هر ماه بر اساس دقت اخیرش تعیین می‌شود. بازار به **گروه‌ها** تقسیم می‌شود (صنعت رسمی، یا گروه‌های آماری تا وقتی صنعت‌ها نیامده‌اند) و از هر گروه حداکثر یک دارایی انتخاب می‌شود. جدول «گروه‌های امروز» نشان می‌دهد پول در کدام گروه‌ها قدرت گرفته و بهترین اعضای هر گروه کدام‌اند. اگر فقط صندوق می‌خری، در تنظیمات `ONLY_FUNDS = True` بگذار.
 
-سبد مجلس عوام ۱۵ دارایی دارد، بدون بیمه‌ی طلای داخل سبد: بیمه‌ی اصلی، رفتن مجلس خواص به دلار است. در آزمون ۸ ساله (۱۳۹۷ تا ۱۴۰۵)، هم ۱۰ تا ۲۰ دارایی از ۶ دارایی بهتر بود و هم سبد بدون طلا از سبد با طلا، و این در هر دو نیمه‌ی دوره صادق بود. نتیجه‌ی آن آزمون برای کل پارلمان: دارایی دلاری حدود ۲۱ برابر، در برابر حدود ۷ برابر برای «فقط مجلس خواص روی شاخص» و کمتر از ۲ برابر برای نگه‌داشتن شاخص. این عدد خوش‌بینانه است، چون سهم‌هایی که در این سال‌ها از بورس حذف شده‌اند در داده نیستند و معامله‌ی واقعی در صف‌ها سخت‌تر از ۱٪ هزینه‌ی فرضی است.
+سبد مجلس عوام ۱۵ دارایی دارد (حداکثر یکی از هر صنعت)، بدون بیمه‌ی طلای داخل سبد: بیمه‌ی اصلی، رفتن مجلس خواص به دلار است. سبد **ماهانه** عوض می‌شود. در آزمون ۸ ساله (۱۳۹۷ تا ۱۴۰۵)، با خرید و فروش در پایان روزِ بعد از تصمیم و هزینه‌ی واقعی (سهم حدود ۱.۲۵٪، صندوق حدود ۰.۳٪ رفت و برگشت):
+
+| | دارایی دلاری در پایان | بیشترین افت |
+|---|---|---|
+| کل پارلمان، بازبینی ماهانه | حدود ۱۸ برابر | ۳۳٪- |
+| کل پارلمان، بازبینی هفتگی | حدود ۱۱ برابر | ۳۳٪- |
+| فقط مجلس خواص روی شاخص | حدود ۸ برابر | ۳۳٪- |
+| نگه‌داشتن شاخص | حدود ۳ برابر | ۴۷٪- |
+
+این عددها خوش‌بینانه‌اند، چون سهم‌هایی که در این سال‌ها از بورس حذف شده‌اند در داده نیستند و معامله در صف‌ها سخت‌تر از فرض آزمون است. نسبت‌ها مهم‌ترند تا خود عددها.
+
+**چه کاری هر چند وقت:** هر روز یا هفته، حکم مجلس خواص و هشدارها (پیام بله). هر هفته، «چک‌لیست هفتگی» در بخش تصمیم امروز. هر ماه، تعویض دارایی‌هایی که رتبه‌شان زیر ۸۰٪ رفته.
 
 **نقشه‌ی پول (بخش ۰):** رشد سهام، دلار، سکه، طلا و اوراق در کنار هم، و اینکه حقیقی‌ها پول را به سهام، درآمد ثابت یا طلا می‌برند.
 
@@ -137,10 +167,10 @@ python3 build_universe.py --sectors           # صنعت هر نماد را هم
 
 ### آمار ماهانه (اختیاری)
 
-فایل `monthly_macro_template.csv` را به `data/manual/monthly_macro.csv` کپی کن و هر ماه یک ردیف اضافه کن (ستون `jdate` مثل `1404/12`). ستون‌ها دلخواه‌اند و هر ستون عددی در نقشه‌ی پول نشان داده می‌شود:
+فایل `data/manual/monthly_macro_template.csv` را به `data/manual/monthly_macro.csv` کپی کن و هر ماه یک ردیف اضافه کن (ستون `jdate` مثل `1404/12`). ستون‌ها دلخواه‌اند و هر ستون عددی در نقشه‌ی پول نشان داده می‌شود:
 ```bash
 mkdir -p data/manual
-cp monthly_macro_template.csv data/manual/monthly_macro.csv
+cp data/manual/monthly_macro_template.csv data/manual/monthly_macro.csv
 open -e data/manual/monthly_macro.csv
 ```
 نقدینگی و پایه پولی را بانک مرکزی منتشر می‌کند، ولی با تأخیر چندماهه و نامنظم. قیمت مسکن تهران را بانک مرکزی و مرکز آمار گاهی منتشر می‌کنند. برای خودرو منبع رسمی منظم وجود ندارد. پس این آمارها تصویر کلی تورم را نشان می‌دهند، ولی برای زمان‌بندی خرید و فروش به کار نمی‌آیند. برای زمان‌بندی، نرخ اوراق و جریان پول حقیقی که روزانه‌اند به کار می‌روند.
@@ -148,8 +178,8 @@ open -e data/manual/monthly_macro.csv
 ## دیده‌بانی روزانه و هشدار خودکار (`risk_monitor.py`)
 
 ```bash
-python3 risk_monitor.py             # گزارش + هشدار فقط وقتی چیزی عوض شده
-python3 risk_monitor.py --summary   # همیشه یک خلاصه بفرست
+python3 runners/risk_monitor.py             # گزارش + هشدار فقط وقتی چیزی عوض شده
+python3 runners/risk_monitor.py --summary   # همیشه یک خلاصه بفرست
 open reports/risk_report.html       # گزارش را در مرورگر باز کن
 ```
 
@@ -166,17 +196,17 @@ open reports/risk_report.html       # گزارش را در مرورگر باز �
    عددی که جلوی `"chat":{"id":` آمده **chat_id** توست.
 4. فایل را کپی کن و توکن و chat_id را در بخش `bale` بنویس:
    ```bash
-   cp alerts.example.json alerts.json
-   open -e alerts.json
+   cp bot/alerts.example.json bot/alerts.json
+   open -e bot/alerts.json
    ```
-   (`alerts.json` هیچ‌وقت به گیت‌هاب فرستاده نمی‌شود.)
+   (`bot/alerts.json` هیچ‌وقت به گیت‌هاب فرستاده نمی‌شود.) برای امتحان: `python3 bot/alerts.py "سلام"`
 
 ### اجرای خودکار روی مک (cron)
 
-۱. `crontab -e` را بزن (ویرایشگر vi باز می‌شود؛ `i` برای نوشتن، بعد `Esc` و `:wq` برای ذخیره) و این دو خط را با مسیر پوشه‌ی خودت اضافه کن:
+۱. `crontab -e` را بزن (ویرایشگر vi باز می‌شود؛ `i` برای نوشتن، بعد `Esc` و `:wq` برای ذخیره) و این دو خط را اضافه کن:
 ```
-50 12 * * 0,1,2,3,6  /Users/YOU/path/to/4-TSEPortfolio/run_daily.sh  >> /Users/YOU/path/to/4-TSEPortfolio/reports/cron.log 2>&1
-30 9 * * 4           /Users/YOU/path/to/4-TSEPortfolio/run_weekly.sh >> /Users/YOU/path/to/4-TSEPortfolio/reports/cron.log 2>&1
+50 12 * * 0,1,2,3,6  /Users/houmanhaghi/Finance/Gold3nMind/4-TSEPortfolio/runners/run_daily.sh  >> /Users/houmanhaghi/Finance/Gold3nMind/4-TSEPortfolio/reports/cron.log 2>&1
+30 9 * * 4           /Users/houmanhaghi/Finance/Gold3nMind/4-TSEPortfolio/runners/run_weekly.sh >> /Users/houmanhaghi/Finance/Gold3nMind/4-TSEPortfolio/reports/cron.log 2>&1
 ```
 خط اول شنبه تا چهارشنبه ساعت ۱۲:۵۰ (بعد از بسته شدن بازار) اجرا می‌شود و خط دوم پنج‌شنبه ساعت ۹:۳۰. ساعت، ساعت خود مک است.
 

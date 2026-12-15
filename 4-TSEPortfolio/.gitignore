@@ -3,3 +3,11 @@ __pycache__/
 # full per-symbol histories: large, and rebuilt from TSETMC anyway
 data/raw/
 probe_report.txt
+data/raw_flows/
+probe2_report.txt
+alerts.json
+.DS_Store
+.ipynb_checkpoints/
+reports/cron.log
+data/raw_bonds/
+probe3_report.txt

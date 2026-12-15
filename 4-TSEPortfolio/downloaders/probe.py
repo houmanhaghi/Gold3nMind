@@ -2,15 +2,20 @@
 probe.py — checks the data sources and writes probe_report.txt.
 Run it with VPN OFF and send probe_report.txt if anything fails.
 
-    python3 probe.py
+    python3 downloaders/probe.py
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 import json
 import traceback
 from pathlib import Path
 
 from tse_common import LEX, SESSION
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}
 WATCH = {"market": 0, "industrialGroup": "", "showTraded": "false", "withBestLimits": "false",

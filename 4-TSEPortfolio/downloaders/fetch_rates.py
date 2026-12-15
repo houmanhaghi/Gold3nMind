@@ -6,8 +6,8 @@ Bought at price p with d days left, the yearly yield is (1,000,000 / p) ** (365 
 The median over all bills traded on a day is the market's risk-free rate: when it rises,
 money tends to move from stocks to bonds and fixed-income funds.
 
-    python3 fetch_rates.py            (VPN OFF, after fetch_data.py)
-    python3 fetch_rates.py --debug    (raw server answers)
+    python3 downloaders/fetch_rates.py            (VPN OFF, after fetch_data.py)
+    python3 downloaders/fetch_rates.py --debug    (raw server answers)
 
 Output
     data/raw_bonds/<insCode>.csv   daily prices of each bill (not pushed to GitHub)
@@ -17,6 +17,11 @@ Bills that matured are downloaded once and then read from disk; only live bills 
 The maturity date is read from the bill's name (6 digits YYMMDD, Jalali), e.g. ...-050218 = 1405/02/18.
 """
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 
 import argparse
 import re
@@ -31,7 +36,7 @@ import tse_common as tc
 from fetch_data import fetch_daily_rows, parse_rows, search
 from tse_common import LEX, j2g, jalali_str, normalize
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 DATA = HERE / "data"
 RAW = DATA / "raw_bonds"
 FACE = 1_000_000
@@ -80,7 +85,7 @@ def main() -> int:
     bills = list_bills()
     print(f"{len(bills)} treasury bills found")
     if not bills:
-        print("Nothing found. VPN off? Try: python3 probe3.py")
+        print("Nothing found. VPN off? Try: python3 downloaders/probe3.py")
         return 1
     today = pd.Timestamp.today().normalize()
     parts, failed = [], []

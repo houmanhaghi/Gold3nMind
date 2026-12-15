@@ -7,12 +7,12 @@ TSETMC does not answer foreign IPs (e.g. Google Colab).
 
 Usage
 -----
-    python3 fetch_data.py                        # symbols.csv (your own list)
-    python3 fetch_data.py --list universe.csv    # the whole market (make it with build_universe.py)
-    python3 fetch_data.py --years 10             # years of history to keep (default 10)
-    python3 fetch_data.py --only SYMBOL SYMBOL   # just a few symbols (Persian tickers)
-    python3 fetch_data.py --force                # re-download everything from scratch
-    python3 fetch_data.py --debug                # print raw server answers
+    python3 downloaders/fetch_data.py                        # symbols.csv (your own list)
+    python3 downloaders/fetch_data.py --list universe.csv    # the whole market (make it with build_universe.py)
+    python3 downloaders/fetch_data.py --years 10             # years of history to keep (default 10)
+    python3 downloaders/fetch_data.py --only SYMBOL SYMBOL   # just a few symbols (Persian tickers)
+    python3 downloaders/fetch_data.py --force                # re-download everything from scratch
+    python3 downloaders/fetch_data.py --debug                # print raw server answers
 
 History: each symbol is downloaded for --years years (or its whole life if younger).
 Files saved by older versions with a shorter history are extended backwards once,
@@ -36,6 +36,11 @@ Output (folder data/)
 """
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
+
 import argparse
 import json
 import sys
@@ -52,7 +57,7 @@ from tse_common import get_json, jalali_str, normalize, translit
 TSETMC = "https://cdn.tsetmc.com/api"
 TEDPIX_INSCODE = "32097828799138957"  # total index of the Tehran Stock Exchange
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 DATA = HERE / "data"
 RAW = DATA / "raw"
 REFERER = {"Referer": "https://www.tsetmc.com/"}
@@ -294,7 +299,7 @@ def main() -> int:
             frames[code] = pd.read_csv(RAW / f"{code}.csv", parse_dates=["date"])
 
     if not frames:
-        print("\nNothing downloaded. Is your VPN off? Try:  python3 fetch_data.py --debug --only <one ticker>")
+        print("\nNothing downloaded. Is your VPN off? Try:  python3 downloaders/fetch_data.py --debug --only <one ticker>")
         return 1
 
     # Symbols that stopped trading long ago (delisted / suspended for months) are left out

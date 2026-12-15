@@ -2,15 +2,20 @@
 probe2.py — checks the data sources for phase 2 (money flow, fund NAV, EPS) and
 writes probe2_report.txt. Run it with VPN OFF and send me probe2_report.txt.
 
-    python3 probe2.py
+    python3 downloaders/probe2.py
 """
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "utils"))   # shared modules live in utils/
 import json
 import traceback
 from pathlib import Path
 
 from tse_common import SESSION
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
 TS = "https://cdn.tsetmc.com/api"
 REF = {"Referer": "https://www.tsetmc.com/"}
 FMELI, AYAR, AHROM = "35425587644337450", "34144395039913458", "17914401175772326"
