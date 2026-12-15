@@ -1,0 +1,6 @@
+# Copy these lines into "crontab -e" and replace /home/USER/Gold3nMind with the folder where you cloned the repo.
+# The server clock must be in Tehran time (sudo timedatectl set-timezone Asia/Tehran).
+# m  h  day month weekday   (weekday: 6 = Saturday ... 3 = Wednesday, 4 = Thursday)
+50 12 * * 6,0,1,2,3   /home/USER/Gold3nMind/4-TSEPortfolio/server/daily.sh
+30 18 * * 3           /home/USER/Gold3nMind/4-TSEPortfolio/server/weekly.sh
+0  9  * * 4           [ "$(date +\%d)" -le 07 ] && /home/USER/Gold3nMind/4-TSEPortfolio/server/monthly.sh

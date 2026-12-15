@@ -11,3 +11,4 @@ alerts.json
 reports/cron.log
 data/raw_bonds/
 probe3_report.txt
+server/logs/
