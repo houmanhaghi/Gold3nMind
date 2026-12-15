@@ -227,7 +227,9 @@ def main() -> int:
         prefix = f"[{i}/{n}] {sym} ({code})"
         try:
             old = None if args.force or not raw_path.exists() else pd.read_csv(raw_path, parse_dates=["date"])
-            if old is not None and fresh(raw_path, 12):
+            short = (old is not None and len(old) > 0 and code not in complete
+                     and old["date"].min() > need_start + pd.Timedelta(days=20))
+            if old is not None and fresh(raw_path, 12) and not short:   # a short file is never "fresh"
                 frames[code] = old
                 print(f"{prefix}  (from disk)")
                 continue
@@ -241,8 +243,6 @@ def main() -> int:
                 names[sym] = found.get("lVal30", "")
             ins_codes[sym] = ins
             df = None
-            short = (old is not None and len(old) and code not in complete
-                     and old["date"].min() > need_start + pd.Timedelta(days=20))
             if old is not None and len(old) and not short:
                 # update: only the days since the last download (a few KB instead of ~1 MB)
                 n_days = (pd.Timestamp.today().normalize() - old["date"].max()).days + 10

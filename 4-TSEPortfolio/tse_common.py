@@ -59,6 +59,15 @@ def normalize(text) -> str:
     return t.translate(_DIGITS).strip()
 
 
+def tidy(text) -> str:
+    """Readable form: Arabic letters replaced by Persian ones, spaces kept."""
+    t = str(text)
+    for a, b in _CHARS.items():
+        if b:
+            t = t.replace(a, b)
+    return " ".join(t.split())
+
+
 def to_number_text(text) -> str:
     """Persian/Arabic digits -> ASCII, thousands separators removed."""
     t = str(text).translate(_DIGITS)
