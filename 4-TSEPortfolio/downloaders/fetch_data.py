@@ -168,7 +168,12 @@ def fetch_index(ins_code: str = TEDPIX_INSCODE) -> pd.DataFrame:
 
 # ----------------------------------------------------------------------------- symbol list
 def load_list(path: Path) -> pd.DataFrame:
-    df = pd.read_csv(path, dtype=str).fillna("")
+    if path.name == "symbols.csv":
+        return load_list_frame(read_holdings(path))
+    return load_list_frame(pd.read_csv(path, dtype=str).fillna(""), path)
+
+
+def load_list_frame(df: pd.DataFrame, path: Path | None = None) -> pd.DataFrame:
     if "symbol" not in df.columns:
         raise SystemExit(f"{path} needs a 'symbol' column")
     for col in ("code", "kind", "sector", "ins_code", "mine", "name"):
@@ -189,6 +194,33 @@ def load_list(path: Path) -> pd.DataFrame:
     return df
 
 
+def read_holdings(path: Path) -> pd.DataFrame:
+    """symbols.csv: your own list. It may be missing, empty or header-only (= you hold nothing)."""
+    cols = ["symbol", "code", "kind", "sector", "mine"]
+    try:
+        df = pd.read_csv(path, dtype=str).fillna("")
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        return pd.DataFrame(columns=cols)
+    for col in cols:
+        if col not in df.columns:
+            df[col] = ""
+    return df[df["symbol"].str.strip() != ""]
+
+
+def apply_holdings(symbols: pd.DataFrame, path: Path) -> pd.DataFrame:
+    """Take 'mine' from symbols.csv on every run, so a trade recorded there counts at the next run
+    (universe.csv is rebuilt only monthly). Holdings missing from the list are added to it."""
+    own = read_holdings(path)
+    held = set(own.loc[own["mine"].astype(str).str.strip() == "1", "symbol"].map(normalize))
+    symbols = symbols.copy()
+    symbols["mine"] = ["1" if normalize(s) in held else "0" for s in symbols["symbol"]]
+    missing = own[own["symbol"].map(normalize).isin(held) & ~own["symbol"].map(normalize).isin(set(symbols["symbol"].map(normalize)))]
+    if len(missing):
+        extra = load_list_frame(missing.assign(mine="1"))
+        symbols = pd.concat([symbols, extra], ignore_index=True)
+    return symbols
+
+
 def fresh(path: Path, hours: float) -> bool:
     return path.exists() and (time.time() - path.stat().st_mtime) < hours * 3600
 
@@ -206,6 +238,7 @@ def main() -> int:
 
     RAW.mkdir(parents=True, exist_ok=True)
     symbols = load_list(HERE / args.list)
+    symbols = apply_holdings(symbols, HERE / "symbols.csv")
     todo = symbols
     if args.only:
         wanted = {normalize(s) for s in args.only}

@@ -168,7 +168,11 @@ def main() -> int:
     if args.sectors:
         uni = add_sectors(uni)
 
-    mine = pd.read_csv(HERE / "symbols.csv", dtype=str).fillna("")
+    try:                                           # symbols.csv may be missing or header-only
+        mine = pd.read_csv(HERE / "symbols.csv", dtype=str).fillna("")
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        mine = pd.DataFrame(columns=["symbol", "code", "kind", "sector", "mine"])
+    mine = mine[mine["symbol"].str.strip() != ""] if "symbol" in mine else mine
     mine["symbol"] = mine["symbol"].map(normalize)
     uni = uni[~uni["symbol"].isin(mine["symbol"])].copy()
     uni["code"] = uni["symbol"].map(translit)

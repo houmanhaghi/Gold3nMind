@@ -18,7 +18,7 @@ LOG="server/logs/$(date +%F)-weekly.log"
   python3 downloaders/fetch_fundamentals.py
   python3 runners/risk_monitor.py --summary
   jupyter nbconvert --to html --execute server/parliament_live.ipynb --output-dir reports \
-      --output parliament_live --ExecutePreprocessor.timeout=3600
+      --output parliament_live --ExecutePreprocessor.timeout=7200
   python3 server/notify.py
   bash server/push.sh "server: weekly parliament $(date +%F)"
 } >> "$LOG" 2>&1
