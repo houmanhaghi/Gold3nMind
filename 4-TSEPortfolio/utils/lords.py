@@ -12,7 +12,8 @@ Members (each one votes "stay" or "leave"):
 Constitution (fast brake, slow release):
   leave   when the index breaks below its moving average, OR the thermometer turns red
   return  only when the index is back above its moving average AND individuals are net buyers
-          AND the thermometer has cooled down
+          AND the thermometer has cooled down (to 50), or - with the fast return rule - the index
+          is back above its 20-day average while the thermometer is below red (70)
 
 Why money flow is used only for returning: over 2008-2026, individuals were pouring money IN
 at every big peak (1392, 1397, 1399); the outflow only started after the fall had begun.
@@ -29,6 +30,7 @@ from tse_common import g2j
 MA_GRID = (50, 75, 100, 150, 200)    # moving-average lengths the walk-forward test chooses from
 DEFAULT_MA = 50
 THERMO_EXIT, THERMO_REENTER = 70, 50
+FAST_BACK_DAYS = 20                  # fast return rule: short average used after a thermometer exit
 COST = 0.01                          # cost of one full switch between stocks and dollar
 PCT_MIN_DAYS = 250                   # history needed before a reading can be ranked
 
@@ -125,9 +127,13 @@ def hysteresis(leave: pd.Series, back: pd.Series) -> pd.Series:
 
 
 def votes(t: pd.DataFrame, ma_days: int = DEFAULT_MA, use_thermometer: bool = True,
-          use_flow: bool = True, extra_back: pd.Series | None = None) -> pd.DataFrame:
+          use_flow: bool = True, extra_back: pd.Series | None = None,
+          fast_back: int | None = None) -> pd.DataFrame:
     """Daily votes of each member and the resulting exposure (1 = in, 0 = out).
-    extra_back: an optional extra condition that must also be true to return (for testing candidates)."""
+    extra_back: an optional extra condition that must also be true to return (for testing candidates).
+    fast_back:  after a thermometer exit, also return when the index is back above its `fast_back`-day
+                average and the thermometer is below red (in an inflationary rally the market may
+                never cool down to 50, and waiting for it meant buying back much higher)."""
     idx = t["tedpix"]
     ma = idx.rolling(ma_days, min_periods=ma_days // 2).mean()
     above = idx > ma
@@ -140,7 +146,11 @@ def votes(t: pd.DataFrame, ma_days: int = DEFAULT_MA, use_thermometer: bool = Tr
     if extra_back is not None:
         back = back & extra_back.reindex(t.index).fillna(True).astype(bool)
     trend_state = hysteresis(~above, back)
-    thermo_state = hysteresis(t["thermometer"] >= THERMO_EXIT, t["thermometer"] <= THERMO_REENTER)
+    thermo_back = t["thermometer"] <= THERMO_REENTER
+    if fast_back:
+        short = idx.rolling(fast_back, min_periods=fast_back // 2).mean()
+        thermo_back = thermo_back | ((idx > short) & (t["thermometer"] < THERMO_EXIT))
+    thermo_state = hysteresis(t["thermometer"] >= THERMO_EXIT, thermo_back)
     v["exposure"] = trend_state.where(thermo_state > 0, 0.0) if use_thermometer else trend_state
     return v
 

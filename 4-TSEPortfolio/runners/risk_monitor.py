@@ -63,14 +63,15 @@ def load(base: str) -> dict:
     return d
 
 
-def lords_params() -> tuple[int, list]:
-    """Moving-average length and extra conditions chosen by the last run of parliament.ipynb."""
+def lords_params() -> tuple[int, list, int | None]:
+    """Moving-average length, extra conditions and the fast-return rule chosen by the last run of
+    parliament.ipynb. The fast return was seated by the 8-year test of 1405/09; it is the default."""
     p = HERE / "reports" / "lords_params.json"
     try:
         d = json.loads(p.read_text())
-        return int(d["ma_days"]), list(d.get("extra", []))
+        return int(d["ma_days"]), list(d.get("extra", [])), d.get("fast_back", C.FAST_BACK_DAYS)
     except Exception:
-        return C.DEFAULT_MA, []
+        return C.DEFAULT_MA, [], C.FAST_BACK_DAYS
 
 
 def breadth(d: dict) -> float | None:
@@ -222,8 +223,8 @@ def main() -> int:
     args = ap.parse_args()
 
     t = C.market_features(C.load_market(args.base))
-    n_ma, extra = lords_params()
-    votes = C.votes(t, n_ma, extra_back=C.extra_condition(t, extra) if extra else None)
+    n_ma, extra, fast_back = lords_params()
+    votes = C.votes(t, n_ma, extra_back=C.extra_condition(t, extra) if extra else None, fast_back=fast_back)
     v, exposure = votes.iloc[-1], float(votes["exposure"].iloc[-1])
     decision = {"exposure": exposure, "text": decision_text(v, exposure), "series": votes["exposure"]}
 
