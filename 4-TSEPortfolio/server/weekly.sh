@@ -20,5 +20,7 @@ LOG="server/logs/$(date +%F)-weekly.log"
   jupyter nbconvert --to html --execute server/parliament_live.ipynb --output-dir reports \
       --output parliament_live --ExecutePreprocessor.timeout=7200
   python3 server/notify.py
+  python3 bot/alerts.py --file reports/parliament_live.html "Parliament report $(date +%F)"
+  python3 bot/alerts.py --file reports/risk_report.html "Risk report $(date +%F)"
   bash server/push.sh "server: weekly parliament $(date +%F)"
 } >> "$LOG" 2>&1
