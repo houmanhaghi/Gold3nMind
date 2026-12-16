@@ -36,7 +36,7 @@ import numpy as np
 import pandas as pd
 
 import lords as C
-from alerts import load_config, send_alerts
+from alerts import add_pending, load_config, send_alerts
 from tse_common import LEX, has_any, jalali_str
 
 HERE = Path(__file__).resolve().parents[1]          # the project folder (4-TSEPortfolio)
@@ -263,6 +263,11 @@ def main() -> int:
 
     changed = (old.get("lords") != state["lords"] or old.get("level") != lab
                or set(old.get("warnings", [])) != set(state["warnings"]))
+    if old.get("lords") not in (None, state["lords"]):           # the House of Lords switched: act next morning
+        add_pending("lords", now["jdate"], [f"House of Lords switched to {state['lords']} on {now['jdate']}: {decision['text']}"])
+    new_warn = sorted(set(state["warnings"]) - set(old.get("warnings", [])))
+    if new_warn:
+        add_pending("warnings", now["jdate"], ["New warnings on your holdings:"] + [f"- {w}" for w in new_warn])
     cfg = load_config()
     if args.no_alerts or cfg is None or not (changed or args.summary):
         return 0

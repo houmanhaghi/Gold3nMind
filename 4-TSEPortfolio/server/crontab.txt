@@ -4,4 +4,4 @@
 50 12 * * 6,0,1,2,3   /home/USER/Gold3nMind/4-TSEPortfolio/server/daily.sh
 30 18 * * 3           /home/USER/Gold3nMind/4-TSEPortfolio/server/weekly.sh
 0  9  * * 4           [ "$(date +\%d)" -le 07 ] && /home/USER/Gold3nMind/4-TSEPortfolio/server/monthly.sh
-30 8  * * 6           cd /home/USER/Gold3nMind/4-TSEPortfolio && .venv/bin/python3 server/notify.py --reminder >> server/logs/reminder.log 2>&1
+45 8  * * 6,0,1,2,3   cd /home/USER/Gold3nMind/4-TSEPortfolio && .venv/bin/python3 server/morning.py >> server/logs/morning.log 2>&1

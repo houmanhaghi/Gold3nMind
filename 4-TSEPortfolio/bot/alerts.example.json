@@ -1,5 +1,0 @@
-{
-  "bale":     {"token": "123456789:ABCDEF...", "chat_id": "123456789"},
-  "telegram": {"token": "", "chat_id": ""},
-  "email":    {"smtp_host": "", "port": 465, "user": "", "password": "", "to": ""}
-}

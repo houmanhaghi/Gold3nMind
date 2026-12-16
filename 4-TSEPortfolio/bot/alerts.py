@@ -20,6 +20,17 @@ from pathlib import Path
 import requests
 
 CONFIG = Path(__file__).resolve().parent / "alerts.json"
+PENDING = Path(__file__).resolve().parents[1] / "reports" / "pending.json"   # actions for the next trading morning
+
+
+def add_pending(kind: str, date: str, lines: list[str]) -> None:
+    """Remembers something you must do on the next trading day; server/morning.py reminds you at 8:45.
+    A newer item of the same kind replaces the older one (e.g. this week's orders replace last week's)."""
+    items = json.loads(PENDING.read_text(encoding="utf-8")) if PENDING.exists() else []
+    items = [i for i in items if i.get("kind") != kind]
+    items.append({"kind": kind, "date": date, "lines": lines})
+    PENDING.parent.mkdir(parents=True, exist_ok=True)
+    PENDING.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def load_config() -> dict | None:
