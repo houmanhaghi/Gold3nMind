@@ -10,6 +10,7 @@ A file:   python3 bot/alerts.py --file reports/risk_report.html "Risk report"
 from __future__ import annotations
 
 import json
+import mimetypes
 import smtplib
 import sys
 from email.mime.application import MIMEApplication
@@ -78,7 +79,8 @@ def send_file(cfg: dict, path: str | Path, caption: str = "") -> list[str]:
                 with path.open("rb") as f:
                     r = requests.post(f"{base}/bot{c['token']}/sendDocument",
                                       data={"chat_id": c["chat_id"], "caption": caption},
-                                      files={"document": (path.name, f, "text/html")}, timeout=120)
+                                      files={"document": (path.name, f, mimetypes.guess_type(path.name)[0] or "text/plain")},
+                                      timeout=120)
                 sent.append(f"{name}: {'ok' if r.ok else r.status_code}")
             except Exception as e:
                 sent.append(f"{name}: {type(e).__name__}")

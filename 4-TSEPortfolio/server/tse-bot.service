@@ -1,0 +1,16 @@
+# The Bale bot that listens to your messages (bot/listener.py). Install once on the server:
+#   cp server/tse-bot.service /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now tse-bot
+# If the project is not in /root/Gold3nMind, change the two paths below first.
+[Unit]
+Description=TSE portfolio Bale bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/Gold3nMind/4-TSEPortfolio
+ExecStart=/root/Gold3nMind/4-TSEPortfolio/.venv/bin/python3 bot/listener.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

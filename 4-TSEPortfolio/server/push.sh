@@ -1,7 +1,9 @@
 #!/bin/bash
 # Commits the new data, reports and decision log, and pushes them to GitHub.
 cd "$(dirname "$0")/.." || exit 1
-git add data reports universe.csv
+exec 8>/tmp/tse-git.lock
+flock 8                              # wait if the bot is pushing a trade right now
+git add data reports universe.csv symbols.csv
 if git diff --cached --quiet; then
   echo "nothing new to push"
   exit 0

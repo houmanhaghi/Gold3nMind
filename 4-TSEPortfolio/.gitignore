@@ -12,3 +12,5 @@ reports/cron.log
 data/raw_bonds/
 probe3_report.txt
 server/logs/
+reports/pending.json
+reports/pending_sent.json
