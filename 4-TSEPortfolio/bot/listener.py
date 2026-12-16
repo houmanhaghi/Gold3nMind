@@ -171,11 +171,11 @@ def answer(text: str, cfg: dict | None = None) -> str | None:
         return trade("BUY", words[1:])
     if cmd in SELL_WORDS:
         return trade("SELL", words[1:])
-    if cmd in ("/holdings", "دارایی", "داراییها"):
+    if cmd in ("/holdings", "دارایی", "داراییها", "پورتفولیو", "سبد"):
         return holdings()
-    if cmd in ("/orders", "سفارش", "سفارشها"):
+    if cmd in ("/orders", "سفارش", "سفارشها", "شفارشات", "شفارش ها"):
         return orders()
-    if cmd in ("/report", "گزارش"):
+    if cmd in ("/report", "گزارش", "گزارش ها", "گزارشات"):
         if cfg:
             for f, cap in (("risk_report.html", "Risk report"), ("parliament_live.html", "Parliament report")):
                 send_file(cfg, ROOT / "reports" / f, cap)
