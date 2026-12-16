@@ -16,6 +16,6 @@ LOG="server/logs/$(date +%F)-daily.log"
   python3 downloaders/fetch_flows.py
   python3 downloaders/fetch_rates.py
   python3 downloaders/fetch_fundamentals.py --funds-only
-  python3 runners/risk_monitor.py
+  python3 runners/risk_monitor.py --summary
   bash server/push.sh "server: daily data $(date +%F)"
 } >> "$LOG" 2>&1
