@@ -2,8 +2,8 @@ symbol,code,kind,sector,mine
 دارونو,DARUNO,fund,دارویی,0
 معدن,MADAN,fund,معدنی,0
 آلیاژ,ALIAZH,fund,فلزات,0
-توان,TAVAN,fund,,0
-شتاب,SHETAB,fund,,0
+توان,TAVAN,fund,,1
+شتاب,SHETAB,fund,,1
 استیل,STEEL,fund,فولاد,0
 دوایکس,DOX,fund,,0
 اهرم,AHROM,fund,اهرمی,0
