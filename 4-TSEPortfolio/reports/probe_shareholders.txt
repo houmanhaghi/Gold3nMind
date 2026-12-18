@@ -1,0 +1,114 @@
+
+=== فملی: insCode 35425587644337450
+[200] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/20240605
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":20240608,"numberOfShares":93994768825.0,"perOfShares":12.050,"change":1,"changeAmount":0.0,"shareHolderShareID":20581861},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":20240608,"numberOfShares"
+[500] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/35425587644337450
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":166328803050.0,"perOfShares":11.550,"change":1,"changeAmount":0.0,"shareHolderShareID":1709115},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":113794011513.0,"pe
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/35425587644337450/20240605
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20240605
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20240605
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/20220104
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":20220105,"numberOfShares":24101222778.0,"perOfShares":12.050,"change":1,"changeAmount":0.0,"shareHolderShareID":14967224},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":20220105,"numberOfShares"
+[500] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/35425587644337450
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":166328803050.0,"perOfShares":11.550,"change":1,"changeAmount":0.0,"shareHolderShareID":1709115},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":113794011513.0,"pe
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/35425587644337450/20220104
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20220104
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20220104
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/20190612
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":20190613,"numberOfShares":9399476936.0,"perOfShares":12.050,"change":1,"changeAmount":0.0,"shareHolderShareID":10231291},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":20190613,"numberOfShares":
+[500] https://cdn.tsetmc.com/api/Shareholder/35425587644337450/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/35425587644337450
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"سازمان توسعه ونوسازي معادن وصنايع معدني ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":166328803050.0,"perOfShares":11.550,"change":1,"changeAmount":0.0,"shareHolderShareID":1709115},{"shareHolderID":0,"shareHolderName":"موسسه صندوق بازنشستگي شركت ملي صنايع مس ايران","cIsin":"IRO1MSMI0000","dEven":0,"numberOfShares":113794011513.0,"pe
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/35425587644337450/20190612
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20190612
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=35425587644337450&d=20190612
+      (no 'ShareHolder' in page)
+
+=== شپنا: insCode 7745894403636165
+[200] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/20240605
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20240608,"numberOfShares":55683911603.0,"perOfShares":15.000,"change":1,"changeAmount":0.0,"shareHolderShareID":20580903},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20240608,"numberOfShares":42342768969.0,"perOf
+[500] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/7745894403636165
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":94142464432.0,"perOfShares":15.009,"change":1,"changeAmount":0.0,"shareHolderShareID":1712388},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":71785652175.0,"perOfShares":11.444,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/7745894403636165/20240605
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20240605
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20240605
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/20220104
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20220105,"numberOfShares":11406946931.0,"perOfShares":15.000,"change":1,"changeAmount":0.0,"shareHolderShareID":14966574},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20220105,"numberOfShares":8325670558.0,"perOfS
+[500] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/7745894403636165
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":94142464432.0,"perOfShares":15.009,"change":1,"changeAmount":0.0,"shareHolderShareID":1712388},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":71785652175.0,"perOfShares":11.444,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/7745894403636165/20220104
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20220104
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20220104
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/20190612
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20190613,"numberOfShares":3000000000.0,"perOfShares":15.000,"change":1,"changeAmount":0.0,"shareHolderShareID":10230729},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":20190613,"numberOfShares":2304426379.0,"perOfSh
+[500] https://cdn.tsetmc.com/api/Shareholder/7745894403636165/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/7745894403636165
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت آواي پرديس سلامت -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":94142464432.0,"perOfShares":15.009,"change":1,"changeAmount":0.0,"shareHolderShareID":1712388},{"shareHolderID":0,"shareHolderName":"شركت توسعه سرمايه رفاه -سهامي خاص -","cIsin":"IRO1PNES0000","dEven":0,"numberOfShares":71785652175.0,"perOfShares":11.444,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/7745894403636165/20190612
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20190612
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=7745894403636165&d=20190612
+      (no 'ShareHolder' in page)
+
+=== خودرو: insCode 65883838195688438
+[200] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/20240605
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":20240608,"numberOfShares":45249410200.0,"perOfShares":15.000,"change":1,"changeAmount":0.0,"shareHolderShareID":20580311},{"shareHolderID":0,"shareHolderName":"شركت گسترش سرمايه گذاري ايران خودرو-سهامي عام -","cIsin":"IRO1IKCO0008","dEven":20240608,"numberOfShares":327972025
+[500] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/65883838195688438
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":385210408731.0,"perOfShares":15.025,"change":1,"changeAmount":0.0,"shareHolderShareID":1713835},{"shareHolderID":0,"shareHolderName":"شركت سپهركيش ايرانيان -سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":264557604211.0,"perOfShares":10.319,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/65883838195688438/20240605
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20240605
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20240605
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/20220104
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":20220105,"numberOfShares":45249410200.0,"perOfShares":15.000,"change":1,"changeAmount":0.0,"shareHolderShareID":14965927},{"shareHolderID":0,"shareHolderName":"شركت گسترش سرمايه گذاري ايران خودرو-سهامي عام -","cIsin":"IRO1IKCO0008","dEven":20220105,"numberOfShares":327964025
+[500] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/65883838195688438
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":385210408731.0,"perOfShares":15.025,"change":1,"changeAmount":0.0,"shareHolderShareID":1713835},{"shareHolderID":0,"shareHolderName":"شركت سپهركيش ايرانيان -سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":264557604211.0,"perOfShares":10.319,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/65883838195688438/20220104
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20220104
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20220104
+      (no 'ShareHolder' in page)
+[200] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/20190612
+      {"shareShareholder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":20190613,"numberOfShares":2330818902.0,"perOfShares":15.230,"change":1,"changeAmount":0.0,"shareHolderShareID":10230172},{"shareHolderID":0,"shareHolderName":"سازمان گسترش ونوسازي صنايع ايران","cIsin":"IRO1IKCO0008","dEven":20190613,"numberOfShares":1881710351.0,"perOfShares
+[500] https://cdn.tsetmc.com/api/Shareholder/65883838195688438/0
+      
+[200] https://cdn.tsetmc.com/api/Shareholder/GetInstrumentShareHolderLast/65883838195688438
+      {"shareHolder":[{"shareHolderID":0,"shareHolderName":"شركت تدبيرسرمايه آراد-سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":385210408731.0,"perOfShares":15.025,"change":1,"changeAmount":0.0,"shareHolderShareID":1713835},{"shareHolderID":0,"shareHolderName":"شركت سپهركيش ايرانيان -سهامي خاص -","cIsin":"IRO1IKCO0008","dEven":0,"numberOfShares":264557604211.0,"perOfShares":10.319,"chan
+[404] https://cdn.tsetmc.com/api/Shareholder/GetShareHolderHistory/65883838195688438/20190612
+      
+[200] http://old.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20190612
+      (no 'ShareHolder' in page)
+[200] http://cdn.tsetmc.com/Loader.aspx?ParTree=15131P&i=65883838195688438&d=20190612
+      (no 'ShareHolder' in page)
