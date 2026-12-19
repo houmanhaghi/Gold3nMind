@@ -5,8 +5,8 @@ symbol,code,kind,sector,mine
 توان,TAVAN,fund,,0
 شتاب,SHETAB,fund,,0
 استیل,STEEL,fund,فولاد,0
-دوایکس,DOX,fund,,0
-اهرم,AHROM,fund,اهرمی,0
+دوایکس,DOX,fund,,1
+اهرم,AHROM,fund,اهرمی,1
 مزه,MAZE,fund,غذایی,0
 اکتان,OKTAN,fund,پالایشی,0
 سیمانو,SIMANO,fund,سیمان,0
@@ -17,3 +17,8 @@ symbol,code,kind,sector,mine
 وخارزم,VKHARAZM,stock,,0
 عیار,AYAR,fund,طلا,0
 طلا,TALA,fund,طلا,0
+کمینا,KMYNA,stock,,1
+ثنام,SNAM,stock,,1
+وصنا,VSNA,stock,,1
+فسپا,FSPA,stock,,1
+توسن,TVSN,stock,,1
