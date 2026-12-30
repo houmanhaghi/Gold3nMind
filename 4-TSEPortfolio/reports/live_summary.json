@@ -1,133 +1,174 @@
 {
- "date": "1405/09/24",
- "mode": "check",
+ "date": "1405/10/08",
+ "mode": "review",
  "style": "weekly",
  "lords": "IN",
  "lords_ma": 100,
- "thermometer": 42.1,
+ "thermometer": 40.9,
  "picks": [
   {
-   "symbol": "شرنگی",
-   "rank": 1.0,
-   "weight": 0.0833
-  },
-  {
-   "symbol": "نیرو",
-   "rank": 0.999,
-   "weight": 0.0833
-  },
-  {
-   "symbol": "کمنگنز",
-   "rank": 0.998,
-   "weight": 0.0833
-  },
-  {
-   "symbol": "رایا",
-   "rank": 0.996,
-   "weight": 0.0833
-  },
-  {
-   "symbol": "دسانکو",
-   "rank": 0.995,
-   "weight": 0.0833
-  },
-  {
-   "symbol": "غگرجی",
+   "symbol": "کمینا",
    "rank": 0.994,
    "weight": 0.0833
   },
   {
-   "symbol": "بمولد",
+   "symbol": "نیرو",
    "rank": 0.993,
    "weight": 0.0833
   },
   {
-   "symbol": "کمینا",
-   "rank": 0.989,
+   "symbol": "اهرم",
+   "rank": 0.983,
    "weight": 0.0833
   },
   {
-   "symbol": "تپسی",
-   "rank": 0.988,
+   "symbol": "توسن",
+   "rank": 0.843,
    "weight": 0.0833
   },
   {
-   "symbol": "فسپا",
+   "symbol": "قمرو",
+   "rank": 1.0,
+   "weight": 0.0833
+  },
+  {
+   "symbol": "بمولد",
+   "rank": 0.999,
+   "weight": 0.0833
+  },
+  {
+   "symbol": "شسینا",
+   "rank": 0.997,
+   "weight": 0.0833
+  },
+  {
+   "symbol": "رایا",
+   "rank": 0.991,
+   "weight": 0.0833
+  },
+  {
+   "symbol": "کیانا",
    "rank": 0.986,
    "weight": 0.0833
   },
   {
-   "symbol": "وصنا",
+   "symbol": "تبرک",
    "rank": 0.98,
    "weight": 0.0833
   },
   {
-   "symbol": "ثنام",
-   "rank": 0.968,
+   "symbol": "سدور",
+   "rank": 0.977,
+   "weight": 0.0833
+  },
+  {
+   "symbol": "کمنگنز",
+   "rank": 0.976,
    "weight": 0.0833
   }
  ],
- "holdings": [],
+ "holdings": [
+  {
+   "symbol": "کمینا",
+   "rank": 0.994,
+   "action": "keep"
+  },
+  {
+   "symbol": "نیرو",
+   "rank": 0.993,
+   "action": "keep"
+  },
+  {
+   "symbol": "اهرم",
+   "rank": 0.983,
+   "action": "keep"
+  },
+  {
+   "symbol": "فسپا",
+   "rank": 0.935,
+   "action": "keep"
+  },
+  {
+   "symbol": "توسن",
+   "rank": 0.843,
+   "action": "keep"
+  },
+  {
+   "symbol": "دوایکس",
+   "rank": 0.797,
+   "action": "replace at the next review"
+  },
+  {
+   "symbol": "وصنا",
+   "rank": 0.738,
+   "action": "replace at the next review"
+  },
+  {
+   "symbol": "ثنام",
+   "rank": 0.549,
+   "action": "replace at the next review"
+  }
+ ],
  "orders": [
   {
+   "what": "SELL",
+   "symbol": "فسپا",
+   "why": "rank is fine, but a correlated or same-group pick ranks higher"
+  },
+  {
+   "what": "SELL",
+   "symbol": "دوایکس",
+   "why": "rank below 80%"
+  },
+  {
+   "what": "SELL",
+   "symbol": "وصنا",
+   "why": "rank below 80%"
+  },
+  {
+   "what": "SELL",
+   "symbol": "ثنام",
+   "why": "rank below 80%"
+  },
+  {
    "what": "BUY",
-   "symbol": "شرنگی",
+   "symbol": "قمرو",
    "why": "Commons rank 100%"
   },
   {
    "what": "BUY",
-   "symbol": "نیرو",
+   "symbol": "بمولد",
    "why": "Commons rank 100%"
   },
   {
    "what": "BUY",
-   "symbol": "کمنگنز",
+   "symbol": "شسینا",
    "why": "Commons rank 100%"
   },
   {
    "what": "BUY",
    "symbol": "رایا",
-   "why": "Commons rank 100%"
-  },
-  {
-   "what": "BUY",
-   "symbol": "دسانکو",
-   "why": "Commons rank 100%"
-  },
-  {
-   "what": "BUY",
-   "symbol": "غگرجی",
    "why": "Commons rank 99%"
   },
   {
    "what": "BUY",
-   "symbol": "بمولد",
+   "symbol": "کیانا",
    "why": "Commons rank 99%"
   },
   {
    "what": "BUY",
-   "symbol": "کمینا",
-   "why": "Commons rank 99%"
-  },
-  {
-   "what": "BUY",
-   "symbol": "تپسی",
-   "why": "Commons rank 99%"
-  },
-  {
-   "what": "BUY",
-   "symbol": "فسپا",
-   "why": "Commons rank 99%"
-  },
-  {
-   "what": "BUY",
-   "symbol": "وصنا",
+   "symbol": "تبرک",
    "why": "Commons rank 98%"
   },
   {
    "what": "BUY",
-   "symbol": "ثنام",
-   "why": "Commons rank 97%"
+   "symbol": "سدور",
+   "why": "Commons rank 98%"
+  },
+  {
+   "what": "BUY",
+   "symbol": "کمنگنز",
+   "why": "Commons rank 98%"
   }
  ]
 }
